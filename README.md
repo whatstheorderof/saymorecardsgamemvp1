@@ -1,14 +1,14 @@
 # Say More
 
-Say More is a conversation-card game for closing social distance. This workspace includes the 1,050-card content library, print/source card files, and a static browser game.
+Say More is a conversation-card game for closing social distance. The browser game includes the original 1,050-card library and a 50-card Actor Interviews pack.
 
 ## Browser Game
 
-Open `site/index.html` in a browser. The game is fully static and includes all 1,050 cards in `site/cards.js`.
+Open `site/index.html` in a browser. Select Actor Interviews under Sets to play the new pack. Run `node scripts/build_site_data.mjs` to rebuild the browser catalog from the original library and `content/actor-interviews.json`.
 
 ## Card Library
 
-The full card library lives in:
+The original collection lives in:
 
 - `outputs/say-more-1050-online-game/say_more_1050_card_library.xlsx`
 - `outputs/say-more-1050-online-game/say_more_1050_card_library.json`

@@ -17,6 +17,9 @@ const cards = source.map((row) => ({
   note: row["Facilitator Note"],
 }));
 
+cards.push(...JSON.parse(await fs.readFile("content/actor-interviews.json", "utf8")));
+if (new Set(cards.map(card => card.id)).size !== cards.length) throw new Error("Duplicate card ID");
+
 const bySet = cards.reduce((acc, card) => {
   acc[card.set] = (acc[card.set] ?? 0) + 1;
   return acc;
