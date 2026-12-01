@@ -1,10 +1,10 @@
 # Say More
 
-Say More is a conversation-card game for closing social distance. The browser game includes the original 1,050-card library and a 50-card Actor Interviews pack.
+Say More is a conversation-card game for closing social distance. The browser game includes 1,200 cards across 24 packs, including Actor Interviews, Potential Partners, and Personal Feedback.
 
 ## Browser Game
 
-Open `site/index.html` in a browser. Select Actor Interviews under Sets to play the new pack. Run `node scripts/build_site_data.mjs` to rebuild the browser catalog from the original library and `content/actor-interviews.json`.
+Open `site/index.html` in a browser. Quick play deals a card, or choose a pack to draw from that pack. Run `node scripts/build_site_data.mjs` to rebuild the browser catalog from the original library and the packs in `content/`.
 
 ## Card Library
 

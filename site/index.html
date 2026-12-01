@@ -27,13 +27,20 @@
         <img class="brand-logo brand-logo-large" src="assets/say-more-logo.png" alt="Say More" />
         <h1>A conversation game for closing the distance.</h1>
         <p class="landing-text">
-          A 1,100-card online deck for dates, friends, families, teams, communities, healing, creators, actor interviews, life transitions, and guided conversations.
+          A 1,200-card deck for dates, friends, families and the conversations you rarely get to have.
         </p>
         <div class="landing-actions">
-          <button class="primary-button" id="startGame" type="button">Start Playing</button>
-          <button class="secondary-button" id="randomStart" type="button">Shuffle First Card</button>
-          <button class="secondary-button" id="datesStart" type="button">Date Packs</button>
+          <button class="primary-button" id="startGame" type="button">Quick play</button>
+          <button class="secondary-button" data-picker type="button">Choose a pack</button>
         </div>
+        <details class="guide" id="guide">
+          <summary>How to play</summary>
+          <ol><li>Choose a pack for your group, or tap Quick play for a card.</li>
+          <li>Read the question aloud. Take turns answering, or pass.</li>
+          <li>Tap Next card to keep going. Tap the pack name to switch topics.</li></ol>
+          <button id="gotIt" class="secondary-button" type="button">Got it</button>
+        </details>
+        <details class="guide"><summary>Set up a guided session</summary>
         <section class="session-starter" aria-label="Start a Say More session">
           <div>
             <span>Start Session</span>
@@ -61,7 +68,7 @@
           </label>
           <button class="primary-button" id="startSession" type="button">Begin Session</button>
           <p class="consent-note">Everyone can pass, pause, or ask for a softer card. This is a game, not crisis or therapy support.</p>
-        </section>
+        </section></details>
       </div>
       <div class="landing-visual" aria-hidden="true">
         <div class="hero-card hero-card-one">
@@ -83,40 +90,39 @@
       <header class="topbar">
         <div>
           <img class="brand-logo brand-logo-header" src="assets/say-more-logo.png" alt="Say More" />
-          <h1>A conversation game for closing the distance.</h1>
         </div>
         <div class="library-stats" aria-label="Card library stats">
-          <span><strong id="totalCards">1100</strong> cards</span>
+          <span><strong id="totalCards">1200</strong> cards</span>
           <span><strong id="activeCards">0</strong> active</span>
           <span><strong id="seenCards">0</strong> seen</span>
         </div>
       </header>
 
       <section class="game-grid">
-        <aside class="control-panel" aria-label="Game setup">
+        <details class="control-panel"><summary>Modes and filters</summary>
           <div class="panel-group">
             <h2>Mode</h2>
             <div class="mode-grid" id="modeGrid"></div>
           </div>
 
           <div class="panel-group">
-            <h2>Sets</h2>
-            <div class="chip-grid" id="setFilters"></div>
+            <h2>Categories</h2>
+            <div class="chip-grid" id="categoryFilters"></div>
           </div>
 
           <div class="panel-group">
             <h2>Depth</h2>
             <div class="chip-grid compact" id="depthFilters"></div>
           </div>
-        </aside>
+        </details>
 
         <section class="play-table" aria-live="polite">
+          <div class="pack-bar"><span>Playing from</span><button id="playingPack" data-picker class="secondary-button" aria-haspopup="dialog">Full library</button>
+          <button class="help-link" id="showGuide" type="button">How to play</button></div>
           <div class="table-actions">
             <button class="secondary-button" id="previousCard" type="button">Previous</button>
-            <button class="primary-button" id="drawCard" type="button">Draw Card</button>
+            <button class="primary-button" id="drawCard" type="button">Next card</button>
             <button class="secondary-button shuffle-button" id="shuffleCard" type="button">Shuffle</button>
-            <button class="secondary-button roulette-button" id="rouletteCard" type="button">Roulette</button>
-            <button class="secondary-button" id="resetDeck" type="button">Reset</button>
           </div>
 
           <div class="turn-banner">
@@ -145,6 +151,10 @@
             <button class="secondary-button" id="passCard" type="button">Pass</button>
             <button class="secondary-button" id="softerCard" type="button">Softer Card</button>
           </div>
+          <details class="more-actions"><summary>More ways to play</summary>
+            <button class="secondary-button roulette-button" id="rouletteCard" type="button">Roulette</button>
+            <button class="secondary-button" id="resetDeck" type="button">Reset</button>
+          </details>
 
           <section class="roulette-panel" id="roulettePanel" aria-label="Spin the bottle mode" hidden>
             <div class="roulette-copy">
@@ -188,10 +198,6 @@
             </div>
           </div>
 
-          <div class="panel-group">
-            <h2>Categories</h2>
-            <div class="chip-grid" id="categoryFilters"></div>
-          </div>
 
           <div class="panel-group history-group">
             <h2>History</h2>
@@ -201,6 +207,11 @@
       </section>
     </main>
 
+    <dialog id="picker" aria-labelledby="pickerTitle">
+      <header><h2 id="pickerTitle">Choose a pack</h2><form method="dialog"><button class="secondary-button" aria-label="Close pack picker">&#215;</button></form></header>
+      <input id="packSearch" type="search" aria-label="Search packs" placeholder="Search packs" autocomplete="off">
+      <div id="packResults"></div>
+    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="cards.js"></script>

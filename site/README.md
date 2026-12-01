@@ -4,7 +4,7 @@ Static browser version of the Say More conversation game.
 
 ## Library
 
-- 1,100 total cards
+- 1,200 total cards across 24 packs
 - 150-card base deck
 - 30-card Couples Edition
 - 30-card Teams Edition
@@ -27,6 +27,8 @@ Static browser version of the Say More conversation game.
 - 50-card Creative Minds pack
 - 50-card Healing Edition
 - 50-card Actor Interviews pack
+- 50-card Potential Partners pack
+- 50-card Personal Feedback pack
 
 ## Deploy
 

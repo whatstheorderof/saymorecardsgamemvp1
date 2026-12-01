@@ -1211,3 +1211,42 @@ h2 {
     font-size: clamp(1.35rem, 7.4vw, 1.55rem);
   }
 }
+
+.landing-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.guide { margin-top: 12px; max-width: 600px; border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; padding-block: 13px; font-weight: 750; }
+.guide ol { padding-inline-start: 24px; margin: 0 0 12px; line-height: 1.55; }
+.guide button, .guide .session-starter { margin-bottom: 12px; }
+.pack-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.pack-bar > span { color: var(--muted); font-size: .88rem; }
+#playingPack { color: var(--teal); border-color: var(--teal); }
+#playingPack::after { content: " ▾"; }
+.help-link { margin-left: auto; background: transparent; border: 0; min-height: 44px; text-decoration: underline; cursor: pointer; }
+.control-panel > summary { color: var(--teal); }
+.table-actions { grid-template-columns: 1fr 1.5fr 1fr; }
+.more-actions { margin-top: 10px; }
+.play-table { scroll-margin-top: 8px; min-width: 0; }
+#picker { width: min(620px, calc(100% - 24px)); padding: 20px; max-height: 85svh;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
+#picker[open] { display: flex; flex-direction: column; gap: 12px; }
+#picker::backdrop { background: rgba(39,34,29,.48); }
+#picker header { display: flex; align-items: center; justify-content: space-between; }
+#picker h2 { font: 500 2rem/1.15 Georgia,serif; letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0; }
+#picker form button { min-width: 44px; font-size: 1.4rem; }
+#packSearch { font: inherit; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; }
+#packResults { overflow: auto; overscroll-behavior: contain; min-height: 44px; }
+#packResults section { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+#packResults h3 { grid-column: 1/-1; font-size: .85rem; color: var(--teal); margin: 16px 0 3px; }
+#packResults button { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 6px;
+  min-height: 48px; padding: 8px 10px; color: var(--ink); font-weight: 700; cursor: pointer; }
+#packResults button:hover, #packResults button:focus-visible { background: var(--sage); }
+#packResults small { display: block; font-weight: 500; color: var(--muted); }
+@media(max-width:1120px) {
+  .game-grid > .play-table { order: -1; }
+}
+@media(max-width:720px) {
+  .table-actions .primary-button { grid-column: auto; }
+  .turn-banner { flex-direction: row; align-items: center; }
+  .card-face { max-width: 100%; }
+  #picker { padding: 14px; }
+}
