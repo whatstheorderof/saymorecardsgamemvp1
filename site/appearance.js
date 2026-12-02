@@ -6,6 +6,7 @@
   function apply(name) {
     const colour = Object.hasOwn(colours,name) ? name : "cream";
     root.style.setProperty("--table-colour",colours[colour]);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",colours[colour]);
     return colour;
   }
   const initial = apply(read("background"));

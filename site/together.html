@@ -2,10 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6eddf">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Say More">
+  <link rel="apple-touch-icon" href="assets/app-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <title>Play together | Say More</title>
   <link rel="icon" href="assets/say-more-card-logo.png">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="phone.css">
   <script src="appearance.js"></script>
   <script defer src="cards.js"></script>
   <script defer src="pack-picker.js"></script>
@@ -13,7 +19,7 @@
 </head>
 <body>
   <main class="duet">
-    <header><a href="index.html" aria-label="Say More home"><img class="brand-logo brand-logo-header" src="assets/say-more-logo.png" alt="Say More"></a><a href="index.html">Back to game</a></header>
+    <header><a href="index.html" aria-label="Say More home"><img class="brand-logo brand-logo-header" src="assets/say-more-logo-480.png" alt="Say More"></a><a href="index.html">Back to game</a></header>
     <div data-background-picker></div>
     <section id="setup">
       <h1>Play together</h1>
@@ -36,7 +42,7 @@
         <article class="card-face" id="face">
           <div class="card-meta"><span id="set"></span><span id="code"></span></div>
           <div class="thread-mark" aria-hidden="true"></div><p class="prompt" id="prompt"></p>
-          <div class="card-footer"><img class="card-logo" src="assets/say-more-card-logo.png" alt="Say More"><span>Shared hand</span></div>
+          <div class="card-footer"><img class="card-logo" src="assets/say-more-card-logo-480.png" alt="Say More"><span>Shared hand</span></div>
         </article>
       </div>
       <nav aria-label="Card controls"><button class="secondary-button" id="back">Previous</button><button class="primary-button" id="next">Next card</button><button class="secondary-button" id="pass" hidden>Pass</button></nav>

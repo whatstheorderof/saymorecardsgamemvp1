@@ -712,6 +712,10 @@ function setMode(mode, { silent = false } = {}) {
 }
 
 function scrollToGame() {
+  if (document.documentElement.classList.contains("phone-table")) {
+    window.scrollTo({top:0,behavior:"instant"});
+    return;
+  }
   els.drawCard.focus({ preventScroll: true });
   document.querySelector(".play-table").scrollIntoView({ block: "start" });
 }

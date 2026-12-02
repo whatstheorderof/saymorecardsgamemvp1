@@ -1,5 +1,5 @@
 import {spawn} from 'node:child_process';
-import {mkdtempSync} from 'node:fs';
+import {mkdtempSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
@@ -26,9 +26,50 @@ try {
       throw Error('Timed out: '+expression);
     };
     const open=async path=>{await call('Page.navigate',{url:new URL(path,origin).href},s);await until('document.readyState==="complete" && typeof choosePack==="function"');};
-    return {open,run,until};
+    const resize=(w,h,mobile)=>call('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile},s);
+    const tap=async selector=>{
+      const [x,y]=await run('(()=>{const n=document.querySelector('+JSON.stringify(selector)+');const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()');
+      await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]},s);
+      await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]},s);
+    };
+    const shot=async name=>{if(process.env.SCREENSHOT_DIR)writeFileSync(join(process.env.SCREENSHOT_DIR,name+'.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'},s)).data,'base64'));};
+    const swipeCard=async dir=>{
+      const [x,y]=await run('(()=>{const r=els.cardFace.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()');
+      await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]},s);
+      for(const d of [25,50,80,100])await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+d*dir,y}]},s);
+      await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]},s);
+    };
+    return {open,run,until,resize,tap,shot,swipeCard};
   }
   const phone=await browser(390,true),desk=await browser(1440,false);
+  await phone.open('/#LDR-01');
+  await phone.until('document.documentElement.classList.contains("phone-table") && state.current?.id==="LDR-01"');
+  for(const [w,h] of [[320,568],[375,667],[390,844],[430,932]]) {
+    await phone.resize(w,h,true);
+    await phone.until('els.drawCard.getBoundingClientRect().bottom<=document.querySelector(".phone-dock").getBoundingClientRect().top');
+    assert.equal(await phone.run('document.documentElement.scrollWidth<=innerWidth && cardPrompt.scrollHeight<=cardPrompt.clientHeight+1'),true);
+    await phone.shot('phone-'+w);
+  }
+  await phone.tap('#phonePacks');await phone.until('picker.open');
+  await phone.shot('phone-packs');
+  await phone.run('picker.close()');
+  await phone.tap('[data-phone-view=more]');await phone.until('phoneSheet.open && phoneSheet.contains(sessionPack)');
+  await phone.shot('phone-more');
+  await phone.tap('.sheet-close');await phone.until('!phoneSheet.open');
+  const initial=await phone.run('state.current.id');
+  await phone.swipeCard(-1);await phone.until('state.current.id!=='+JSON.stringify(initial));
+  await phone.swipeCard(1);await phone.until('state.current.id==='+JSON.stringify(initial));
+  await phone.tap('#drawCard');await phone.until('state.current.id!=='+JSON.stringify(initial));
+  await phone.tap('[data-phone-view=history]');await phone.until('phoneSheet.open && historyList.getBoundingClientRect().height>0');
+  await phone.tap('.sheet-close');await phone.until('!phoneSheet.open');
+  const beforeResize=await phone.run('state.current.id');
+  await phone.resize(1200,840,false);await phone.until('!document.documentElement.classList.contains("phone-table")');
+  assert.equal(await phone.run('!!sessionPack.closest(".landing") && !phoneSheet.contains(historyList)'),true);
+  await phone.resize(390,844,true);await phone.until('phoneSheet.contains(historyList)');
+  assert.equal(await phone.run('state.current.id'),beforeResize);
+  await phone.run('document.querySelector(".history-group").open=false');
+  await phone.until('localStorage.getItem("sayMore:history")==="closed"');
+  console.log('Four phone sizes, bottom tab targets, sheets, shared card links and desktop restoration passed.');
   async function pick(p,selector,term,name){
     await p.run('document.querySelector('+JSON.stringify(selector)+').click()');
     assert.equal(await p.run('picker.open'),true);

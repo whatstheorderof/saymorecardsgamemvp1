@@ -4,7 +4,7 @@ const path = require("node:path");
 const fs = require("node:fs/promises");
 const {handle,ttl} = require("../lib/rooms.cjs");
 const root = path.resolve(__dirname,"../site");
-const mime = {".html":"text/html",".js":"text/javascript",".css":"text/css",".png":"image/png"};
+const mime = {".html":"text/html",".js":"text/javascript",".css":"text/css",".png":"image/png",".svg":"image/svg+xml",".webmanifest":"application/manifest+json"};
 function memoryStore() {
   const rows = new Map();
   function get(key) {

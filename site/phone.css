@@ -1,0 +1,97 @@
+.phone-only, #phoneSheet:not([open]) { display:none; }
+.phone-table { scroll-behavior:auto; }
+.phone-table body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.phone-table .landing, .phone-table .topbar, .phone-table .pack-bar > span,
+.phone-table #showGuide { display:none; }
+.phone-table .app-shell {
+  width:100%; max-width:34rem; min-height:100svh; margin:auto;
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right))
+    calc(90px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+}
+.phone-table .phone-head {
+  display:flex; align-items:center; justify-content:space-between;
+  padding-bottom:10px; border-bottom:1px solid var(--line);
+}
+.phone-head > img { width:74px; height:41px; object-fit:contain; }
+.phone-head > div { display:flex; gap:2px; }
+.phone-head button,.sheet-close {
+  display:grid; place-items:center; width:44px; height:44px;
+  border:0; background:transparent; border-radius:50%; cursor:pointer;
+}
+.phone-head button img,.sheet-close img { width:21px;height:21px; }
+.phone-table .game-grid { display:block; }
+.phone-table .play-table { display:flex; flex-direction:column; border:0; box-shadow:none; background:none; padding:0; min-height:calc(100svh - 154px - env(safe-area-inset-bottom) - env(safe-area-inset-top)); }
+.phone-table li.phone-only { display:list-item; }
+.phone-table .desktop-guide { display:none; }
+.phone-table .pack-bar { justify-content:center; margin:8px 0 2px; }
+.phone-table #playingPack { background:none; border:0; min-height:44px; padding:6px 12px; font-size:.94rem; }
+.phone-table .card-stage { flex:1 0 auto; padding:5px 0 14px; min-height:0; }
+.phone-table #cardFace {
+  touch-action:pan-y pinch-zoom;
+  width:100%; max-width:382px; min-height:clamp(280px, calc(100svh - 340px), 500px);
+  aspect-ratio:auto; grid-template-rows:auto 28px minmax(min-content,1fr) auto;
+  gap:8px; padding:20px 18px 14px; border-width:6px; border-radius:20px;
+  box-shadow:0 8px 24px rgba(44,41,37,.08);
+}
+.phone-table .thread-mark { height:22px; width:82px; }
+.phone-table .prompt { max-width:100%; padding:12px 0; line-height:1.22; font-size:1.65rem; overflow-wrap:anywhere; }
+.phone-table .card-meta,.phone-table .card-footer { letter-spacing:0; font-size:.68rem; }
+.phone-table .card-meta { color:#884b39; }
+.phone-table .card-footer { padding-top:8px; }
+.phone-table .card-logo { width:84px; height:36px; }
+.phone-table .table-actions {
+  display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:10px;
+  width:100%; max-width:382px; margin:0 auto;
+}
+.phone-table .table-actions button { border-radius:12px; min-height:48px; }
+.phone-table .turn-banner { margin:0 auto 6px; max-width:382px; }
+.phone-table .phone-dock {
+  display:flex; position:fixed; z-index:5; inset:auto 0 0;
+  justify-content:center; border-top:1px solid rgba(60,59,52,.16);
+  padding:4px max(12px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:var(--table-colour,var(--cream));
+}
+.phone-dock > * {
+  display:flex; flex-flow:column; align-items:center; justify-content:center; gap:4px;
+  width:33%; max-width:150px; min-height:52px; border:0; color:var(--ink); background:none;
+  font:600 .74rem/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; text-decoration:none; cursor:pointer;
+}
+.phone-dock img { width:22px; height:22px; }
+.phone-table button:active,.phone-dock a:active { opacity:.72; }
+.phone-table .toast { bottom:calc(78px + env(safe-area-inset-bottom)); }
+@media (max-width:720px), (pointer:coarse) and (max-height:480px) and (max-width:960px) {
+  html:has(dialog[open]) { overflow:hidden; }
+  #phoneSheet,#picker {
+    position:fixed; inset:auto 0 0; width:100%; max-width:100%;
+    margin:0 auto; padding:10px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    border:0; border-radius:20px 20px 0 0; background:var(--paper); color:var(--ink);
+    max-height:88vh; max-height:88dvh;
+  }
+  #phoneSheet[open],#picker[open] { display:flex; flex-direction:column; gap:8px; }
+  #phoneSheet::backdrop,#picker::backdrop { background:rgba(38,35,32,.36); }
+  #phoneSheet header,#picker header { display:flex; justify-content:space-between; align-items:center; }
+  #phoneSheet h2,#picker h2 { font:650 1.22rem/1.3 -apple-system,BlinkMacSystemFont,sans-serif; text-transform:none; letter-spacing:0; margin:0; color:var(--ink); }
+  #phoneSheet .sheet-scroll { overflow:auto; overscroll-behavior:contain; }
+  #phoneSheet .sheet-scroll > *,#phoneSheet .table-settings { margin:0; max-width:100%; }
+  #phoneSheet .table-settings { display:block; }
+  #phoneSheet .control-panel,#phoneSheet .side-panel { position:static; max-height:none; padding:0; border:0; background:none; box-shadow:none; overflow:visible; }
+  #phoneSheet summary { min-height:46px; border-top:1px solid var(--line); color:var(--ink); padding:12px 2px; }
+  #phoneSheet .guide { border-bottom:0; }
+  #phoneSheet .extra-tools,#phoneSheet .library-stats { padding-bottom:12px; }
+  #phoneSheet[data-view="history"] .sheet-scroll > :not([data-sheet-group="history"]),
+  #phoneSheet[data-view="help"] .sheet-scroll > :not([data-sheet-group="help"]),
+  #phoneSheet[data-view="history"] .history-group > summary,
+  #phoneSheet[data-view="help"] #guide > summary { display:none; }
+  #phoneSheet[data-view="history"] .sheet-scroll:has(aside[hidden])::after { content:"No cards played yet."; display:block; padding:14px 0; }
+  #packSearch,.duet input,#phoneSheet input,#phoneSheet select,.roulette-panel input { font-size:16px; }
+  #packResults section { grid-template-columns:1fr; }
+  #packResults button { padding:10px 8px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+  .duet { padding-top:max(12px,env(safe-area-inset-top)); padding-bottom:max(24px,env(safe-area-inset-bottom)); }
+  .duet header { margin-bottom:8px; }
+  .duet a { display:inline-flex; align-items:center; min-height:44px; }
+  .duet #hand nav { grid-auto-columns:minmax(0,1fr); grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:720px) {
+  #picker[open],#phoneSheet[open] { animation:phone-sheet-in .18s ease-out; }
+  @keyframes phone-sheet-in { from { transform:translateY(22px); } }
+}
