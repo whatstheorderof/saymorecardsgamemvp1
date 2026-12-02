@@ -20,6 +20,21 @@ const cards = source.map((row) => ({
 for (const pack of ["actor-interviews", "potential-partners", "personal-feedback"]) {
   cards.push(...JSON.parse(await fs.readFile(`content/${pack}.json`, "utf8")));
 }
+const packs = [];
+const normal = value => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+const prompts = new Set(cards.map(card => normal(card.prompt)));
+for (const file of (await fs.readdir("content/collections")).filter(f => f.endsWith(".json")).sort()) {
+  const pack = JSON.parse(await fs.readFile(path.join("content/collections", file), "utf8"));
+  if (pack.prompts.length !== 50) throw new Error("Expected 50 cards: " + file);
+  packs.push({name: pack.name, theme: pack.theme, description: pack.description});
+  pack.prompts.forEach((prompt, i) => {
+    if (!prompt.endsWith("?") || prompts.has(normal(prompt))) throw new Error("Invalid or duplicate question: " + prompt);
+    prompts.add(normal(prompt));
+    cards.push({id: pack.id + "-" + String(i + 1).padStart(2, "0"), set: pack.name,
+      category: pack.name, type: "Expansion", level: "Level " + (i < 20 ? 1 : i < 40 ? 2 : 3),
+      mode: "Paired", depth: i < 20 ? "Low" : i < 40 ? "Medium" : "High", prompt, note: ""});
+  });
+}
 if (new Set(cards.map(card => card.id)).size !== cards.length) throw new Error("Duplicate card ID");
 
 const bySet = cards.reduce((acc, card) => {
@@ -33,9 +48,15 @@ const byCategory = cards.reduce((acc, card) => {
 }, {});
 
 await fs.mkdir("site", { recursive: true });
+await fs.mkdir("lib", { recursive: true });
+const roomPacks = {};
+for (const c of cards.filter(c => ["Question","Expansion"].includes(c.type))) {
+  (roomPacks[c.set] ??= []).push(c.id);
+}
+await fs.writeFile("lib/room-packs.json", JSON.stringify(roomPacks) + "\n");
 await fs.writeFile(
   path.join("site", "cards.js"),
-  `window.SAY_MORE_CARDS = ${JSON.stringify(cards, null, 2)};\nwindow.SAY_MORE_COUNTS = ${JSON.stringify({ bySet, byCategory }, null, 2)};\n`,
+  `window.SAY_MORE_CARDS = ${JSON.stringify(cards, null, 2)};\nwindow.SAY_MORE_COUNTS = ${JSON.stringify({ bySet, byCategory }, null, 2)};\nwindow.SAY_MORE_PACKS = ${JSON.stringify(packs)};\n`,
   "utf8",
 );
 

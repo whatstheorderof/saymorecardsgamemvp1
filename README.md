@@ -1,6 +1,6 @@
 # Say More
 
-Say More is a conversation-card game for closing social distance. The browser game includes 1,200 cards across 24 packs, including Actor Interviews, Potential Partners, and Personal Feedback.
+Say More is a free conversation-card game with 2,000 cards across 40 packs.
 
 ## Browser Game
 
@@ -8,9 +8,9 @@ Open `site/index.html` in a browser. Quick play deals a card, or choose a pack t
 
 ## Card Library
 
-For two-device play, choose **Play with a friend online** on the hosted site. Deal a six-card hand and share the turn link. Both devices get the same card order; they advance independently. No accounts or backend setup are required.
+**Play with a friend online** offers two modes. In a live room either player can advance or pass. The room holds two seats for two hours; reloading on the same browser restores the current turn. Deal by message instead to share six cards in a fixed order without any backend. Neither mode records answers.
 
-See the [UI priorities and 2,000-card roadmap](ROADMAP.md) for planned improvements and pack concepts.
+The [release notes](ROADMAP.md) list the 16 new packs and the six picker and table improvements.
 
 The original collection lives in:
 
@@ -20,7 +20,11 @@ The original collection lives in:
 
 ## Vercel
 
-The root `vercel.json` is configured with `outputDirectory: "site"`, so Vercel can serve the browser game as a static site.
+The free project serves static files from `site/` and the serverless handler at `/api/rooms`. Keep the Vercel project root at the repository root, not `site/`.
+
+For production live rooms, connect an Upstash Redis database to the **free game's** Vercel project. Configure the server-only `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or the integration's `KV_REST_API_URL` and `KV_REST_API_TOKEN`) and redeploy. Never put the token in browser code. A GET to `/api/rooms` reports whether both settings exist; verify actual connectivity by hosting and joining a room. With no store, message play stays available. No Stripe setup is needed.
+
+For local live-room testing: `npm run dev` starts a loopback server on port 3033 with temporary in-memory rooms. Run `npm test` for room rules and `node scripts/test-browser.mjs` with the server running for two-profile browser smoke tests. Set `CHROME_BIN` to the Chrome executable outside macOS, or `TEST_ORIGIN` to a different local preview.
 
 Deploy options:
 

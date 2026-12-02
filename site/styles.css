@@ -1268,3 +1268,12 @@ summary { cursor: pointer; padding-block: 13px; font-weight: 750; }
 .duet nav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin: 16px 0 8px; }
 .duet #invite { width: 100%; border-color: var(--teal); color: var(--teal); }
 .duet button:disabled { cursor: default; }
+
+[hidden] { display: none !important; }
+.table-actions { grid-template-columns: 1.4fr 1fr 1fr; }
+.table-actions button, .extra-tools > * { min-width: 0; overflow-wrap: anywhere; }
+.extra-tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.extra-tools .together-link { justify-content: center; }
+#packResults button[aria-pressed=true] { border-color: var(--teal); background: var(--sage); }
+#packResults small { margin-top: 3px; }
+@media (max-width: 440px) { #packResults section { grid-template-columns: 1fr; } }

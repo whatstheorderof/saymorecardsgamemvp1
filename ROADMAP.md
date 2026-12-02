@@ -1,8 +1,8 @@
-# Say More: the next 800 cards
+# Say More: the 2,000-card release
 
-## UI priorities for the free game
+## Implemented UI changes in the free game
 
-| Priority | What gets in the way today | Change and acceptance check |
+| Priority | Original friction | Implementation and acceptance check |
 | --- | --- | --- |
 | 1 | The pack picker, guided setup and roulette each have their own pack selector. | Reuse one searchable chooser, mark the active pack and pin the last three played. Switching packs should take two taps from the table. |
 | 2 | Search checks the pack name and theme, but not what a pair wants to talk about. | Add short descriptors and search aliases. Searching "compatibility" should find Potential Partners; "colleagues" should find Teams. |
@@ -11,9 +11,9 @@
 | 5 | The empty session panel asks for players even in solo or casual play. | Hide inactive session details. During a guided game show one concise cue: whose turn, pack and progress. |
 | 6 | Copy Card and Copy Link sound similar, and a single-card link is not a shared game. | Name each outcome: Copy question, Share this card, Play with a friend. Test whether a first-time player can invite someone without opening the tutorial. |
 
-## Proposed catalogue
+## Playable catalogue
 
-Baseline: 1,200 playable cards in 24 packs. Each proposed pack adds 50: four releases of 200 reach exactly 2,000 cards in 40 packs. These are editorial proposals, not yet playable cards.
+The original 1,200 cards remain in place. All 16 packs below now contain 50 playable prompts each: 2,000 cards across 40 packs.
 
 | Release | Pack | Sample question |
 | --- | --- | --- |
@@ -34,10 +34,10 @@ Baseline: 1,200 playable cards in 24 packs. Each proposed pack adds 50: four rel
 | 4 | Sport & Team Spirit | When did a teammate make you feel useful on a day you didn't play well? |
 | 4 | Making Things by Hand | Which mistake in something you made would you now refuse to fix? |
 
-Test six cards per pack with its intended pair before writing the other 44. Check each batch against existing prompts, particularly Couples, Family, Teams and Creative Minds.
+Next editorial check: playtest a six-card hand from each pack with its intended pair. The build already rejects duplicate new prompts and card IDs.
 
 ## Online play
 
 The first release is a shared six-card hand. The invitation encodes only the six card IDs and the current turn, not answers or player identities. Guests can join without an account. Recipients of the same link can play on a call by advancing together, or exchange updated turn links in chat.
 
-Next milestone: a live room where either player's Next or Pass updates both devices. Use expiring invitation tokens and server-owned turn numbers; reject simultaneous duplicate advances and restore the current card after reconnecting. Keep link-only hands available for asynchronous play.
+Live rooms are now implemented alongside shared links. Either player can advance or pass; the server keeps a single turn index, rejects a third seat, and expires rooms after two hours. See README.md for local testing and production storage configuration.

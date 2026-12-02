@@ -7,6 +7,7 @@
   <link rel="icon" href="assets/say-more-card-logo.png">
   <link rel="stylesheet" href="styles.css">
   <script defer src="cards.js"></script>
+  <script defer src="pack-picker.js"></script>
   <script defer src="together.js"></script>
 </head>
 <body>
@@ -14,8 +15,17 @@
     <header><a href="index.html" aria-label="Say More home"><img class="brand-logo brand-logo-header" src="assets/say-more-logo.png" alt="Say More"></a><a href="index.html">Back to game</a></header>
     <section id="setup">
       <h1>Play together</h1>
-      <p>Six cards for the two of you. Send one link, then turn the cards together on a call. Or send each new card in your chat.</p>
-      <form id="deal"><label for="pack">Conversation pack</label><select id="pack"></select><button class="primary-button">Deal six cards</button></form>
+      <p>Deal six cards for two. Meet in a live room, or trade turns in your messages.</p>
+      <form id="deal"><label for="pack">Conversation pack</label><button id="pack" type="button" class="secondary-button" aria-haspopup="dialog">Mixed packs</button>
+        <button type="button" id="live" class="primary-button" disabled>Create live room</button>
+        <button id="async" class="secondary-button">Deal by message</button>
+      </form>
+      <p id="availability" role="status"></p>
+    </section>
+    <section id="lobby" hidden>
+      <h1>Join a live room</h1><p>Six shared cards. When either of you taps Next or Pass, the card changes for both of you.</p>
+      <button id="join" class="primary-button">Take the guest seat</button>
+      <a class="together-link" href="together.html">Start a different hand</a>
     </section>
     <section id="hand" hidden aria-label="Shared hand">
       <div class="duet-line"><h1>Play together</h1><a href="together.html">New hand</a></div>
@@ -27,9 +37,9 @@
           <div class="card-footer"><img class="card-logo" src="assets/say-more-card-logo.png" alt="Say More"><span>Shared hand</span></div>
         </article>
       </div>
-      <nav aria-label="Card controls"><button class="secondary-button" id="back">Previous</button><button class="primary-button" id="next">Next card</button></nav>
+      <nav aria-label="Card controls"><button class="secondary-button" id="back">Previous</button><button class="primary-button" id="next">Next card</button><button class="secondary-button" id="pass" hidden>Pass</button></nav>
       <button class="secondary-button" id="invite">Share this turn</button>
-      <p>Take turns answering, or pass. Each person taps Next card on their own screen.</p>
+      <p id="instructions">Each person taps Next card on their own screen.</p>
       <label id="manual" hidden>Turn link<input id="address" readonly></label>
     </section>
     <p role="status" id="notice"></p>

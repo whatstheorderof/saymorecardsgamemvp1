@@ -47,12 +47,6 @@ const els = {
   rouletteWheel: document.querySelector("#rouletteWheel"),
   spinBottle: document.querySelector("#spinBottle"),
   rouletteResult: document.querySelector("#rouletteResult"),
-  sessionStatus: document.querySelector("#sessionStatus"),
-  sessionPlayersSummary: document.querySelector("#sessionPlayersSummary"),
-  sessionSafety: document.querySelector("#sessionSafety"),
-  modeName: document.querySelector("#modeName"),
-  roundCue: document.querySelector("#roundCue"),
-  modeNote: document.querySelector("#modeNote"),
   historyList: document.querySelector("#historyList"),
   toast: document.querySelector("#toast"),
 };
@@ -285,6 +279,7 @@ const state = {
   currentPlayer: "",
   players: [],
   playerIndex: 0,
+  turn: 0,
   sequenceIndex: 0,
   isShuffling: false,
   rouletteAngle: -28,
@@ -371,6 +366,7 @@ function saveSession() {
     currentPlayer: state.currentPlayer,
     players: state.players,
     playerIndex: state.playerIndex,
+    turn: state.turn,
     roulettePlayers: els.roulettePlayers.value,
     roulettePack: els.roulettePack.value,
   };
@@ -391,11 +387,20 @@ function restoreSession() {
     state.selectedCategories = new Set(
       saved.selectedCategories?.filter((category) => allCategories.includes(category)) || state.mode.categories,
     );
+    // Old full-library sessions listed all 24 original packs explicitly.
+    const legacy = allSets.filter(name => !window.SAY_MORE_PACKS.some(pack => pack.name === name));
+    if (["full","roulette"].includes(state.mode.id) && legacy.every(name => state.selectedSets.has(name))) {
+      state.selectedSets = new Set(allSets);
+      if (categoriesForSets(new Set(legacy)).every(name => state.selectedCategories.has(name))) {
+        state.selectedCategories = new Set(allCategories);
+      }
+    }
     state.selectedDepths = new Set(saved.selectedDepths?.filter((depth) => depths.includes(depth)) || state.mode.depths);
     state.seen = new Set(saved.seen?.filter((id) => cards.some((card) => card.id === id)) || []);
     state.history = (saved.history || []).map((id) => cards.find((card) => card.id === id)).filter(Boolean);
     state.current = cards.find((card) => card.id === saved.currentId) || null;
     state.currentPlayer = saved.currentPlayer || "";
+    state.turn = Number.isInteger(saved.turn) ? saved.turn : 0;
     state.players = Array.isArray(saved.players) ? saved.players.filter(Boolean) : [];
     state.playerIndex = Number.isInteger(saved.playerIndex) ? saved.playerIndex : 0;
     if (saved.roulettePlayers) els.roulettePlayers.value = saved.roulettePlayers;
@@ -490,6 +495,7 @@ function showReadyCard() {
 
 function displayCard(card, { pushHistory = false, assignee } = {}) {
   state.current = card;
+  if (pushHistory) state.turn++;
   if (assignee !== undefined) state.currentPlayer = assignee;
   state.seen.add(card.id);
   if (pushHistory) {
@@ -523,7 +529,7 @@ function sleep(ms) {
 
 function setShuffleControls(disabled) {
   state.isShuffling = disabled;
-  document.querySelectorAll("[data-picker], #startGame").forEach(button => button.disabled = disabled);
+  document.querySelectorAll("[data-picker], #startGame, #sessionPack, #startSession, #roulettePack").forEach(button => button.disabled = disabled);
   els.drawCard.disabled = disabled;
   els.shuffleCard.disabled = disabled;
   els.rouletteCard.disabled = disabled;
@@ -636,16 +642,6 @@ function renderFilters() {
   });
 }
 
-function renderRoulettePacks() {
-  els.roulettePack.replaceChildren(
-    ...allSets.map((set) => {
-      const option = document.createElement("option");
-      option.value = set;
-      option.textContent = set;
-      return option;
-    }),
-  );
-}
 
 function renderSessionSetupOptions() {
   els.sessionMode.replaceChildren(
@@ -657,47 +653,17 @@ function renderSessionSetupOptions() {
     }),
   );
 
-  els.sessionPack.replaceChildren(
-    ...[
-      (() => {
-        const option = document.createElement("option");
-        option.value = "";
-        option.textContent = "Use mode default";
-        return option;
-      })(),
-      ...allSets.map((set) => {
-        const option = document.createElement("option");
-        option.value = set;
-        option.textContent = set;
-        return option;
-      }),
-    ],
-  );
-}
-
-function renderRound() {
-  els.modeName.textContent = state.mode.name;
-  els.roundCue.textContent = state.mode.sequence?.length
-    ? state.mode.sequence[state.sequenceIndex % state.mode.sequence.length]
-    : "Free draw";
-  els.modeNote.textContent = state.mode.note;
-  els.roulettePanel.hidden = state.mode.id !== "roulette";
-}
-
-function renderSession() {
-  const playerSummary = state.players.length ? state.players.join(" · ") : "No players yet";
-  els.sessionStatus.textContent = state.players.length ? `${state.mode.name} session` : "Open table";
-  els.sessionPlayersSummary.textContent = playerSummary;
-  els.sessionSafety.textContent =
-    state.selectedDepths.has("High")
-      ? "Deep cards are on. Anyone can pass, pause, or choose a softer card."
-      : "Pass, pause, or choose a softer card at any time.";
 }
 
 function renderTurn() {
-  els.turnPlayer.textContent = state.currentPlayer
-    ? `${state.currentPlayer} answers this card.`
-    : "Set up players to rotate turns.";
+  els.turnPlayer.hidden = !state.currentPlayer;
+  els.turnPlayer.textContent = state.currentPlayer ? [state.currentPlayer + " answers",state.current?.set,"Turn " + state.turn].filter(Boolean).join(" · ") : "";
+  els.historyList.closest("aside").hidden = !state.history.length;
+}
+
+function syncPackButtons() {
+  els.sessionPack.textContent = els.sessionPack.value || "Use mode default";
+  els.roulettePack.textContent = els.roulettePack.value || allSets[0];
 }
 
 function renderHistory() {
@@ -718,8 +684,8 @@ function renderHistory() {
 function renderAll() {
   renderModes();
   renderFilters();
-  renderRound();
-  renderSession();
+  els.roulettePanel.hidden = state.mode.id !== "roulette";
+  syncPackButtons();
   renderTurn();
   renderStats();
   renderHistory();
@@ -758,6 +724,7 @@ function startGuidedSession() {
   state.selectedDepths = new Set(depthRange(els.sessionDepth.value));
   state.players = parsePlayers(els.sessionPlayers.value);
   state.playerIndex = 0;
+  state.turn = 0;
   state.currentPlayer = "";
   state.sequenceIndex = 0;
   state.seen.clear();
@@ -864,6 +831,7 @@ function showFollowUp() {
     return;
   }
   const prompt = pickRandom(FOLLOW_UP_PROMPTS);
+  els.turnPlayer.hidden = false;
   els.turnPlayer.textContent = state.currentPlayer
     ? `${state.currentPlayer}, follow-up: ${prompt}`
     : `Follow-up: ${prompt}`;
@@ -877,6 +845,7 @@ function resetDeck() {
   state.current = null;
   state.currentPlayer = "";
   state.playerIndex = 0;
+  state.turn = 0;
   window.history.replaceState(null, "", window.location.pathname);
   showReadyCard();
   els.rouletteResult.textContent = "Add names separated by commas.";
@@ -908,17 +877,20 @@ function copyCurrentCard() {
     showToast("Draw a card first.");
     return;
   }
-  const player = state.currentPlayer ? `${state.currentPlayer} answers\n` : "";
-  copyText(`${player}${state.current.id} · ${state.current.category}\n${state.current.prompt}`, "Card copied");
+  copyText(state.current.prompt, "Question copied");
   trackEvent("copy_card", { cardId: state.current.id, mode: state.mode.name });
 }
 
-function copyCurrentLink() {
+async function copyCurrentLink() {
   if (!state.current) {
     showToast("Draw a card first.");
     return;
   }
-  copyText(window.location.href, "Link copied");
+  if (navigator.share) {
+    try { await navigator.share({title:"Say More", url:location.href}); return; }
+    catch (error) { if (error.name === "AbortError") return; }
+  }
+  await copyText(location.href, "Card link copied");
   trackEvent("copy_link", { cardId: state.current.id, mode: state.mode.name });
 }
 
@@ -930,7 +902,7 @@ function loadHashCard() {
   state.selectedSets.add(card.set);
   state.selectedCategories.add(card.category);
   state.selectedDepths.add(card.depth);
-  displayCard(card, { pushHistory: true });
+  displayCard(card, { pushHistory: state.current?.id !== card.id });
   return true;
 }
 
@@ -948,9 +920,6 @@ els.spinBottle.addEventListener("click", spinBottle);
 els.startSession.addEventListener("click", startGuidedSession);
 els.roulettePlayers.addEventListener("change", saveSession);
 els.roulettePack.addEventListener("change", saveSession);
-const picker = document.querySelector("#picker");
-const search = document.querySelector("#packSearch");
-const results = document.querySelector("#packResults");
 const guide = document.querySelector("#guide");
 try { guide.open = !localStorage.getItem("sayMoreGuideSeen"); } catch { guide.open = true; }
 function rememberGuide() {
@@ -964,65 +933,25 @@ document.querySelector("#showGuide").onclick = () => {
   guide.scrollIntoView({ block: "center" });
 };
 
-const themes = [
-  ["Dating and relationships", ["Potential Partners", "First Date", "Second Date", "Third Date", "Couples Edition", "After Dark"]],
-  ["Friends and family", ["Friendship Edition", "Best Friends", "Family Edition", "Siblings", "Parent & Child", "Dinner Party"]],
-  ["Work and interviews", ["Personal Feedback", "Actor Interviews", "Strangers on Camera", "Teams Edition", "Creative Minds"]],
-  ["Reflection and growth", ["Healing Edition", "Life Transitions", "Self-Discovery", "Teens & Young Adults"]],
-];
-themes.push(["Around the table", allSets.filter(set => !themes.some(([, names]) => names.includes(set)))]);
-
-function renderPicker() {
-  results.replaceChildren();
-  const query = search.value.trim().toLowerCase();
-  for (const [theme, sets] of [["", ["Full library"]], ...themes]) {
-    const matches = sets.filter(name => (theme + " " + name).toLowerCase().includes(query));
-    if (!matches.length) continue;
-    const section = document.createElement("section");
-    if (theme) {
-      const heading = document.createElement("h3");
-      heading.textContent = theme;
-      section.append(heading);
-    }
-    for (const name of matches) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.pack = name;
-      button.textContent = name;
-      const count = document.createElement("small");
-      count.textContent = (counts.bySet[name] || cards.length) + " cards";
-      button.append(count);
-      section.append(button);
-    }
-    results.append(section);
-  }
-  if (!results.childElementCount) results.textContent = "No packs match your search.";
-  results.scrollTop = 0;
+function openGamePicker(trigger) {
+  const single = state.selectedSets.size === 1;
+  choosePack({active: single ? [...state.selectedSets][0] : state.selectedSets.size === allSets.length ? "" : null,
+    defaultLabel:"Full library", choose(name) {
+      if (trigger.id !== "playingPack") { state.players = []; state.currentPlayer = ""; }
+      state.mode = modes[0]; state.sequenceIndex = 0;
+      state.selectedSets = new Set(name ? [name] : allSets);
+      state.selectedCategories = new Set(categoriesForSets(state.selectedSets));
+      state.selectedDepths = new Set(depths);
+      renderAll(); rememberGuide(); drawCard(); scrollToGame();
+    }});
 }
-document.querySelectorAll("[data-picker]").forEach(button => button.onclick = () => {
-  search.value = "";
-  renderPicker();
-  picker.showModal();
-  search.focus();
-});
-search.oninput = renderPicker;
-results.onclick = event => {
-  const button = event.target.closest("button[data-pack]");
-  if (!button || state.isShuffling) return;
-  const name = button.dataset.pack;
-  const sets = name === "Full library" ? allSets : [name];
-  state.mode = modes[0];
-  state.sequenceIndex = 0;
-  state.selectedSets = new Set(sets);
-  state.selectedCategories = new Set(categoriesForSets(state.selectedSets));
-  state.selectedDepths = new Set(depths);
-  renderAll();
-  picker.close();
-  rememberGuide();
-  drawCard();
-  scrollToGame();
-};
+document.querySelectorAll("[data-picker]").forEach(b => b.onclick = () => openGamePicker(b));
+for (const b of [els.sessionPack,els.roulettePack]) {
+  b.onclick = () => choosePack({active:b.value, defaultLabel:b === els.sessionPack ? "Use mode default" : null,
+    choose(name) { b.value = name; syncPackButtons(); if (b === els.roulettePack) saveSession(); }});
+}
 els.startGame.onclick = () => {
+  state.players = []; state.currentPlayer = "";
   rememberGuide();
   if (!activeCards().length) setMode(modes[0], { silent: true });
   drawCard();
@@ -1030,13 +959,12 @@ els.startGame.onclick = () => {
 };
 window.addEventListener("hashchange", loadHashCard);
 
-renderRoulettePacks();
+els.roulettePack.value = allSets[0];
 renderSessionSetupOptions();
 const restored = restoreSession();
 renderAll();
-if (restored && state.current) {
-  displayCard(state.current);
-}
 if (loadHashCard()) {
   scrollToGame();
+} else if (restored && state.current) {
+  displayCard(state.current);
 }
