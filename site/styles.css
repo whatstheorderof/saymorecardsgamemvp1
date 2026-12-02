@@ -1250,3 +1250,21 @@ summary { cursor: pointer; padding-block: 13px; font-weight: 750; }
   .card-face { max-width: 100%; }
   #picker { padding: 14px; }
 }
+
+.together-link, .duet a { color: var(--teal); text-underline-offset: 4px; font-weight: 700; }
+.together-link { display: inline-flex; min-height: 44px; align-items: center; }
+.duet { width: min(100% - 32px, 480px); margin: 0 auto; padding: 16px 0 40px; }
+.duet header, .duet-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.duet header { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 8px; }
+.duet h1 { margin: 0; font: 500 2.3rem/1.12 Georgia, serif; letter-spacing: 0; }
+.duet p:not(.prompt) { line-height: 1.5; }
+.duet form, .duet label:not([hidden]) { display: grid; gap: 8px; }
+.duet select, .duet input { min-width: 0; width: 100%; font: inherit; min-height: 46px; padding: 8px; }
+.duet label, .duet #turn { font-weight: 700; }
+.duet .card-face { width: min(100%, 370px); margin-inline: auto; min-height: 330px; aspect-ratio: auto; grid-template-rows: auto 34px minmax(130px,auto) auto; }
+.duet .thread-mark { height: 28px; }
+.duet .card-footer { padding-top: 8px; }
+.duet .prompt { padding-block: 12px; font-size: 1.65rem; }
+.duet nav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin: 16px 0 8px; }
+.duet #invite { width: 100%; border-color: var(--teal); color: var(--teal); }
+.duet button:disabled { cursor: default; }

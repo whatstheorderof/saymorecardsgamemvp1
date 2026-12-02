@@ -8,6 +8,10 @@ Open `site/index.html` in a browser. Quick play deals a card, or choose a pack t
 
 ## Card Library
 
+For two-device play, choose **Play with a friend online** on the hosted site. Deal a six-card hand and share the turn link. Both devices get the same card order; they advance independently. No accounts or backend setup are required.
+
+See the [UI priorities and 2,000-card roadmap](ROADMAP.md) for planned improvements and pack concepts.
+
 The original collection lives in:
 
 - `outputs/say-more-1050-online-game/say_more_1050_card_library.xlsx`

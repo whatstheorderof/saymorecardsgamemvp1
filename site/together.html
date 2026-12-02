@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play together | Say More</title>
+  <link rel="icon" href="assets/say-more-card-logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="cards.js"></script>
+  <script defer src="together.js"></script>
+</head>
+<body>
+  <main class="duet">
+    <header><a href="index.html" aria-label="Say More home"><img class="brand-logo brand-logo-header" src="assets/say-more-logo.png" alt="Say More"></a><a href="index.html">Back to game</a></header>
+    <section id="setup">
+      <h1>Play together</h1>
+      <p>Six cards for the two of you. Send one link, then turn the cards together on a call. Or send each new card in your chat.</p>
+      <form id="deal"><label for="pack">Conversation pack</label><select id="pack"></select><button class="primary-button">Deal six cards</button></form>
+    </section>
+    <section id="hand" hidden aria-label="Shared hand">
+      <div class="duet-line"><h1>Play together</h1><a href="together.html">New hand</a></div>
+      <div aria-live="polite" aria-atomic="true">
+        <p id="turn"></p>
+        <article class="card-face" id="face">
+          <div class="card-meta"><span id="set"></span><span id="code"></span></div>
+          <div class="thread-mark" aria-hidden="true"></div><p class="prompt" id="prompt"></p>
+          <div class="card-footer"><img class="card-logo" src="assets/say-more-card-logo.png" alt="Say More"><span>Shared hand</span></div>
+        </article>
+      </div>
+      <nav aria-label="Card controls"><button class="secondary-button" id="back">Previous</button><button class="primary-button" id="next">Next card</button></nav>
+      <button class="secondary-button" id="invite">Share this turn</button>
+      <p>Take turns answering, or pass. Each person taps Next card on their own screen.</p>
+      <label id="manual" hidden>Turn link<input id="address" readonly></label>
+    </section>
+    <p role="status" id="notice"></p>
+  </main>
+</body>
+</html>
