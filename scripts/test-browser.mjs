@@ -41,6 +41,15 @@ try {
     assert.equal(await p.run('cards.length'),2000);
     await pick(p,'[data-picker]','compatibility','Potential Partners');
     assert.equal(await p.run('state.current.set'),'Potential Partners');
+    assert.equal(await p.run('document.querySelector(".history-group").open'),false);
+    await p.run('document.querySelector(".history-group summary").click();document.querySelector("[data-disclosure=counts] summary").click()');
+    await p.run('displayCard(cards.reduce((a,b)=>a.prompt.length>b.prompt.length?a:b),{pushHistory:true})');
+    assert.equal(await p.run('Array.from(historyList.querySelectorAll("li,button,p")).every(n=>n.scrollWidth<=n.clientWidth+1) && historyList.scrollWidth<=historyList.clientWidth+1'),true);
+    await p.run('document.querySelector("[data-background-picker] summary").click();document.querySelector("input[value=sky]").click()');
+    assert.equal(await p.run('getComputedStyle(document.body).backgroundColor'),'rgb(214, 233, 246)');
+    await p.open('/');
+    assert.equal(await p.run('document.querySelector(".history-group").open && document.querySelector("[data-disclosure=counts]").open && document.querySelector("input[value=sky]").checked'),true);
+    await p.run('document.querySelector(".history-group summary").click();document.querySelector("[data-disclosure=counts] summary").click()');
     assert.equal(await p.run('turnPlayer.hidden'),true);
     await p.run('playingPack.click()');
     assert.equal(await p.run('packResults.querySelector("h3").textContent'),'Recent packs');
@@ -64,6 +73,7 @@ try {
   }
   console.log('Picker, aliases, recents, focus, guided turn, roulette, responsive controls passed.');
   await phone.open('/together');await phone.until('!live.disabled');
+  assert.equal(await phone.run('document.querySelector("input[value=sky]").checked'),true);
   await pick(phone,'#pack','time zones','Long-Distance Rituals');
   await phone.run('live.click()');await phone.until('location.hash.startsWith("#room=") && !hand.hidden');
   const invite=await phone.run('location.href');await desk.open(invite);

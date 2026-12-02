@@ -12,6 +12,7 @@
     <meta property="og:description" content="A guided conversation card game for closing the distance." />
     <link rel="icon" href="assets/say-more-card-logo.png" />
     <link rel="stylesheet" href="styles.css" />
+    <script src="appearance.js"></script>
     <script>
       window.va =
         window.va ||
@@ -92,10 +93,16 @@
         <div>
           <img class="brand-logo brand-logo-header" src="assets/say-more-logo.png" alt="Say More" />
         </div>
-        <div class="library-stats" aria-label="Card library stats">
+        <div class="table-settings">
+        <div data-background-picker></div>
+        <details data-disclosure="counts">
+          <summary>Card counts</summary>
+          <div class="library-stats" aria-label="Card library stats">
           <span><strong id="totalCards">2000</strong> cards</span>
           <span><strong id="activeCards">0</strong> active</span>
           <span><strong id="seenCards">0</strong> seen</span>
+          </div>
+        </details>
         </div>
       </header>
 
@@ -180,10 +187,10 @@
         <aside class="side-panel" aria-label="Round information">
 
 
-          <div class="panel-group history-group">
-            <h2>History</h2>
+          <details class="panel-group history-group" data-disclosure="history">
+            <summary>History</summary>
             <ol class="history-list" id="historyList"></ol>
-          </div>
+          </details>
         </aside>
       </section>
     </main>
