@@ -1,0 +1,27 @@
+{
+  "id": "SDS",
+  "name": "Same Day, Two Stories",
+  "theme": "Playful pairs",
+  "description": "Compare two memories of the same moment, one reveal at a time",
+  "format": "pilot",
+  "depths": [
+    "Low",
+    "Low",
+    "Low",
+    "Low",
+    "Medium",
+    "Medium",
+    "Medium",
+    "Medium"
+  ],
+  "prompts": [
+    "Picture a time our plan went wrong. Each pick the moment you knew; on three, what were your two moments?",
+    "Choose a meal we shared. Each name one detail other than the food; what survived in just one person's memory?",
+    "Think of our first meeting. Before comparing notes, what would each of you put in the background of the photo?",
+    "Pick a journey we both made. Each silently choose a title for it; what titles did we come up with?",
+    "Remember a time we laughed together. One of us tells the setup, the other tells the punchline; where do our versions part company?",
+    "Choose a room we were both in. Each point to where you remember standing; what could you see that I couldn't?",
+    "Think of a small favour one of us did. What did it look like to the person giving it and to the person receiving it?",
+    "Which detail from your version would I like to borrow the next time I tell our story?"
+  ]
+}

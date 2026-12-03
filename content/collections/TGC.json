@@ -1,0 +1,27 @@
+{
+  "id": "TGC",
+  "name": "The Group Chat",
+  "theme": "Playful pairs",
+  "description": "One question for the whole chat, answered by text or voice note",
+  "format": "pilot",
+  "depths": [
+    "Low",
+    "Low",
+    "Low",
+    "Low",
+    "Low",
+    "Medium",
+    "Medium",
+    "Medium"
+  ],
+  "prompts": [
+    "Describe a night we all remember in exactly five words. What did everyone send before reading the others?",
+    "Everyone choose a sound from where you're sitting. If these voice notes formed one scene, where would it be set?",
+    "Without scrolling back, what line has this chat quoted so often you can hear who first said it?",
+    "Each send the name of one thing you'd bring to a last-minute picnic. What sort of meal did we accidentally plan?",
+    "Everyone finish the same sentence: you'll know it's me at the door because of what?",
+    "Suppose our chat becomes a tiny local newspaper. What headline would each of us file from our own day?",
+    "Each describe a favour someone here did, leaving out names. Can we guess the person from the detail?",
+    "If this chat went quiet for a month, what tiny update from someone here would you miss hearing?"
+  ]
+}

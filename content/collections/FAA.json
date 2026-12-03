@@ -1,0 +1,27 @@
+{
+  "id": "FAA",
+  "name": "Firsts at Any Age",
+  "theme": "Where we come from",
+  "description": "Compare beginner stories across ages and generations",
+  "format": "pilot",
+  "depths": [
+    "Low",
+    "Low",
+    "Low",
+    "Low",
+    "Medium",
+    "Medium",
+    "Medium",
+    "Medium"
+  ],
+  "prompts": [
+    "What have you recently done for the first time that people assume you learned years ago?",
+    "What did you try because someone younger than you made it look fun?",
+    "Which everyday machine or tool did somebody have to walk you through the first time?",
+    "What do you remember about the first time you chose what to do with a whole day to yourself?",
+    "When were you the oldest or youngest beginner in the room, and what made joining in easier?",
+    "Which first attempt do you remember fondly precisely because it went a bit sideways?",
+    "What would you gladly be a beginner at again if nobody expected you to get good?",
+    "Which first could we share even though we're at different stages of life?"
+  ]
+}

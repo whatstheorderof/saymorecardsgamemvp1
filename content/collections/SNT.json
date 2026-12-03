@@ -1,0 +1,27 @@
+{
+  "id": "SNT",
+  "name": "Show & Tell",
+  "theme": "Playful pairs",
+  "description": "Find an object nearby and tell its story, on camera or in person",
+  "format": "pilot",
+  "depths": [
+    "Low",
+    "Low",
+    "Low",
+    "Low",
+    "Low",
+    "Medium",
+    "Medium",
+    "Medium"
+  ],
+  "prompts": [
+    "Find something you've repaired instead of replacing, or describe it. What made it worth the trouble?",
+    "Pick a thing within reach whose use isn't obvious. What does the other person guess before you tell them?",
+    "Show us the least photogenic thing you use nearly every day. What job does it do brilliantly?",
+    "Choose an object that travelled further than the others to get here. What do you know about its route?",
+    "Find something you keep in an odd place. What's the perfectly good reason it lives there?",
+    "Pick two things that look unrelated. How would somebody who knows you explain the connection?",
+    "Show or describe something small that somebody chose well for you. What did they notice?",
+    "If the other player could take one object from today's round on loan, which would you send and what story would travel with it?"
+  ]
+}

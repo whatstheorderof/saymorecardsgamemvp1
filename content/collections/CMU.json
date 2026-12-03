@@ -1,0 +1,27 @@
+{
+  "id": "CMU",
+  "name": "Catch Me Up",
+  "theme": "Friends and family",
+  "description": "Meet the present-day version of an old friend",
+  "format": "pilot",
+  "depths": [
+    "Low",
+    "Low",
+    "Low",
+    "Medium",
+    "Medium",
+    "Medium",
+    "Medium",
+    "Medium"
+  ],
+  "prompts": [
+    "Who's become a regular character in your life since we last spoke?",
+    "If I visited your place today, what new thing would I notice before I took my coat off?",
+    "What do I still send you because you loved it years ago, and does it still land?",
+    "What's stopped being a problem so quietly that you never thought to tell me?",
+    "I know the old version of your week. Which day would I least recognise now?",
+    "What have you got better at that nobody from our old crowd has seen you do?",
+    "Is there an update you'd rather give me over a walk than squeeze into a quick text?",
+    "Before we say goodbye, what's one thing I could ask about next time so we don't have to start from scratch?"
+  ]
+}

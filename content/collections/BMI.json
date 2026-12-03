@@ -1,0 +1,27 @@
+{
+  "id": "BMI",
+  "name": "Before You Move In",
+  "theme": "Everyday pairs",
+  "description": "Talk through shared-home decisions before signing a lease",
+  "format": "pilot",
+  "depths": [
+    "Low",
+    "Low",
+    "Low",
+    "Medium",
+    "Medium",
+    "High",
+    "High",
+    "Medium"
+  ],
+  "prompts": [
+    "We get one empty drawer each in our new kitchen. What would tell me which one is yours?",
+    "It's Sunday morning: one of us wants friends over, the other wants quiet. How should we decide before anyone gets invited?",
+    "We can afford a spare room or a shorter commute, not both. What would each option give your week?",
+    "Someone offers us a free sofa that only one of us likes. How do we say yes or no?",
+    "What would you like to keep doing separately after we share an address?",
+    "If one of us earns less for a few months, what conversation would we want to have before the bills arrive?",
+    "How should we ask for a night alone at home without making the other person feel unwelcome?",
+    "Imagine we're three months in and glad we moved. Which small agreement do you think made the biggest difference?"
+  ]
+}

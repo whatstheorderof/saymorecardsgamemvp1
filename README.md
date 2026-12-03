@@ -1,6 +1,8 @@
 # Say More
 
-Say More is a free conversation-card game with 2,000 cards across 40 packs.
+Say More is a free conversation-card game with 2,164 cards across 50 packs. Search **Getting to know each other** for *An Ordinary Tuesday* (everyday life) and *What I Wish You'd Ask* (player-led questions). Each contains 50 cards.
+
+Eight new 8-card pilot packs are also playable: Petty Hills; Same Day, Two Stories; Catch Me Up; Show & Tell; The Fan & the Maker; Before You Move In; Firsts at Any Age; and The Group Chat.
 
 ## Browser Game
 

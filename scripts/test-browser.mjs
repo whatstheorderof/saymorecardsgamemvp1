@@ -58,6 +58,15 @@ try {
     await phone.run('els.cardPrompt.textContent=cards.reduce((a,b)=>a.prompt.length>b.prompt.length?a:b).prompt');
     await portrait(phone,'#cardFace');
     await phone.run('els.cardPrompt.textContent=state.current.prompt');
+    const clipped=await phone.run(`(()=>{
+      const failures=[];
+      for(const c of cards.filter(c=>/^(PHL|SDS|CMU|SNT|FNM|BMI|FAA|TGC|AOT|WYA)-/.test(c.id))){
+        els.cardPrompt.textContent=c.prompt;els.cardCategory.textContent=c.category;els.cardSet.textContent=c.set;els.cardId.textContent=c.id;
+        if(els.cardFace.scrollHeight>els.cardFace.clientHeight+1) failures.push(c.id);
+      }
+      displayCard(state.current);return failures;
+    })()`);
+    assert.deepEqual(clipped,[],"Clipped new cards at width "+w+": "+clipped.join(", "));
   }
   await phone.tap('#phonePacks');await phone.until('picker.open');
   await phone.shot('phone-packs');
@@ -66,7 +75,7 @@ try {
   await phone.shot('phone-tiles');
   await phone.run('document.querySelector(".pack-views [value=az]").click()');
   const ordered=await phone.run('Array.from(packResults.querySelectorAll("button[data-pack]"),b=>b.dataset.pack).filter(Boolean)');
-  assert.deepEqual(ordered,[...ordered].sort((a,b)=>a.localeCompare(b,"en")));assert.equal(ordered.length,40);
+  assert.deepEqual(ordered,[...ordered].sort((a,b)=>a.localeCompare(b,"en")));assert.equal(ordered.length,50);
   await phone.run('packSearch.value="compatibility";packSearch.dispatchEvent(new Event("input"));document.querySelector(".pack-views [value=tiles]").click()');
   assert.equal(await phone.run('packResults.querySelector("button").dataset.pack'),"Potential Partners");
   await phone.run('picker.close()');
@@ -97,7 +106,7 @@ try {
   for(const p of [phone,desk]) {
     await p.open('/');
     if(p===phone) assert.equal(await p.run('document.querySelector(".pack-views input:checked").value'),"tiles");
-    assert.equal(await p.run('cards.length'),2000);
+    assert.equal(await p.run('cards.length'),2164);
     await pick(p,'[data-picker]','compatibility','Potential Partners');
     assert.equal(await p.run('state.current.set'),'Potential Partners');
     assert.equal(await p.run('document.querySelector(".history-group").open'),false);

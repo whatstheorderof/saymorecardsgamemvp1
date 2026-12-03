@@ -7,6 +7,7 @@
     ["Around the table", {"Base Deck":"Icebreakers, connection and playful challenges", "Community Edition":"Groups and belonging", "Facilitator Edition":"Guided group discussions"}]
   ];
   const entries = themes.flatMap(([theme, sets]) => Object.entries(sets).map(([name, description]) => ({theme,name,description}))).concat(window.SAY_MORE_PACKS);
+  entries.sort((a,b) => Number(b.theme === "Getting to know each other") - Number(a.theme === "Getting to know each other"));
   const counts = window.SAY_MORE_COUNTS.bySet;
   const dialog = document.createElement("dialog");
   dialog.id = "picker";

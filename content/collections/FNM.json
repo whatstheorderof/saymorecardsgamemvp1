@@ -1,0 +1,27 @@
+{
+  "id": "FNM",
+  "name": "The Fan & the Maker",
+  "theme": "Work and interviews",
+  "description": "Two sides of a creative interview: artist and audience",
+  "format": "pilot",
+  "depths": [
+    "Low",
+    "Low",
+    "Low",
+    "Medium",
+    "Medium",
+    "Medium",
+    "Medium",
+    "Medium"
+  ],
+  "prompts": [
+    "Fan: which detail felt intentional to you? Maker: how did it actually get there?",
+    "Maker: describe an early version without naming what changed. Fan: what do you think survived into the finished piece?",
+    "Fan: where did you pause or go back for a second look? Maker: what were you hoping would catch someone's attention there?",
+    "Fan: what would you name this piece without its title? Maker: which part of that name surprises you?",
+    "Maker: name something the budget ruled out. Fan: what did you enjoy that might not exist if the budget had been bigger?",
+    "Fan: who would you most like to show this to, and why? Maker: who did you picture when you first made it?",
+    "Maker: which bit took a week but lasts seconds? Fan: how does knowing that change what you want to look at again?",
+    "Fan and maker: which question from the other side would you carry into your next piece or your next visit?"
+  ]
+}

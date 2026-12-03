@@ -1,0 +1,27 @@
+{
+  "id": "PHL",
+  "name": "Petty Hills",
+  "theme": "Playful pairs",
+  "description": "Friendly disagreements about gloriously unimportant things",
+  "format": "pilot",
+  "depths": [
+    "Low",
+    "Low",
+    "Low",
+    "Low",
+    "Low",
+    "Low",
+    "Low",
+    "Low"
+  ],
+  "prompts": [
+    "What completely unimportant rule would you put in charge of a whole country for one day?",
+    "A café gives you a tiny spoon with a big mug. What's the verdict: charming or completely wrong?",
+    "Which item in a selection box do people unfairly leave until last, and what is your defence of it?",
+    "You have thirty seconds to defend your way of loading a shopping bag. What's your opening line?",
+    "What belongs in the middle of the cinema row: the early arrivals or the people who never need to get up?",
+    "Someone pauses a film halfway through a sentence. What mild penalty should the sofa jury impose?",
+    "Which two foods absolutely deserve separate compartments on a plate, even if everyone else disagrees?",
+    "Of the tiny hills we've heard about, which would you swap sides on for one afternoon?"
+  ]
+}

@@ -25,14 +25,18 @@ const normal = value => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 const prompts = new Set(cards.map(card => normal(card.prompt)));
 for (const file of (await fs.readdir("content/collections")).filter(f => f.endsWith(".json")).sort()) {
   const pack = JSON.parse(await fs.readFile(path.join("content/collections", file), "utf8"));
-  if (pack.prompts.length !== 50) throw new Error("Expected 50 cards: " + file);
+  const pilot = pack.format === "pilot";
+  if (pack.prompts.length !== (pilot ? 8 : 50)) throw new Error("Unexpected pack size: " + file);
+  const depths = ["Low","Medium","High"];
+  if (pilot && (pack.depths?.length !== 8 || !pack.depths.every(d => depths.includes(d)))) throw new Error("Invalid pilot depths: " + file);
   packs.push({name: pack.name, theme: pack.theme, description: pack.description});
   pack.prompts.forEach((prompt, i) => {
     if (!prompt.endsWith("?") || prompts.has(normal(prompt))) throw new Error("Invalid or duplicate question: " + prompt);
     prompts.add(normal(prompt));
+    const depth = pilot ? pack.depths[i] : depths[i < 20 ? 0 : i < 40 ? 1 : 2];
     cards.push({id: pack.id + "-" + String(i + 1).padStart(2, "0"), set: pack.name,
-      category: pack.name, type: "Expansion", level: "Level " + (i < 20 ? 1 : i < 40 ? 2 : 3),
-      mode: "Paired", depth: i < 20 ? "Low" : i < 40 ? "Medium" : "High", prompt, note: ""});
+      category: pack.name, type: "Expansion", level: "Level " + (depths.indexOf(depth)+1),
+      mode: "Paired", depth, prompt, note: ""});
   });
 }
 if (new Set(cards.map(card => card.id)).size !== cards.length) throw new Error("Duplicate card ID");
