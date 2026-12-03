@@ -44,14 +44,31 @@ try {
   const phone=await browser(390,true),desk=await browser(1440,false);
   await phone.open('/#LDR-01');
   await phone.until('document.documentElement.classList.contains("phone-table") && state.current?.id==="LDR-01"');
-  for(const [w,h] of [[320,568],[375,667],[390,844],[430,932]]) {
+  async function portrait(p,selector) {
+    const [ratio,logoRatio,overflow]=await p.run('(()=>{const card=document.querySelector('+JSON.stringify(selector)+'), r=card.getBoundingClientRect(), logo=card.querySelector(".card-logo"), b=logo.getBoundingClientRect();return [r.height/r.width,(b.width/b.height)/(logo.naturalWidth/logo.naturalHeight),card.scrollHeight-card.clientHeight]})()');
+    assert.ok(ratio>=1.39 && ratio<1.42,"Unexpected card height/width: "+ratio);
+    assert.ok(Math.abs(logoRatio-1)<0.01,"Footer logo is distorted");assert.ok(overflow<=1,"Clipped card");
+  }
+  for(const [w,h] of [[320,568],[375,667],[420,745],[390,844],[430,932]]) {
     await phone.resize(w,h,true);
     await phone.until('els.drawCard.getBoundingClientRect().bottom<=document.querySelector(".phone-dock").getBoundingClientRect().top');
     assert.equal(await phone.run('document.documentElement.scrollWidth<=innerWidth && cardPrompt.scrollHeight<=cardPrompt.clientHeight+1'),true);
     await phone.shot('phone-'+w);
+    await portrait(phone,'#cardFace');
+    await phone.run('els.cardPrompt.textContent=cards.reduce((a,b)=>a.prompt.length>b.prompt.length?a:b).prompt');
+    await portrait(phone,'#cardFace');
+    await phone.run('els.cardPrompt.textContent=state.current.prompt');
   }
   await phone.tap('#phonePacks');await phone.until('picker.open');
   await phone.shot('phone-packs');
+  await phone.run('document.querySelector(".pack-views [value=tiles]").click()');
+  assert.equal(await phone.run('getComputedStyle(packResults.lastChild).gridTemplateColumns.split(" ").length>1'),true);
+  await phone.shot('phone-tiles');
+  await phone.run('document.querySelector(".pack-views [value=az]").click()');
+  const ordered=await phone.run('Array.from(packResults.querySelectorAll("button[data-pack]"),b=>b.dataset.pack).filter(Boolean)');
+  assert.deepEqual(ordered,[...ordered].sort((a,b)=>a.localeCompare(b,"en")));assert.equal(ordered.length,40);
+  await phone.run('packSearch.value="compatibility";packSearch.dispatchEvent(new Event("input"));document.querySelector(".pack-views [value=tiles]").click()');
+  assert.equal(await phone.run('packResults.querySelector("button").dataset.pack'),"Potential Partners");
   await phone.run('picker.close()');
   await phone.tap('[data-phone-view=more]');await phone.until('phoneSheet.open && phoneSheet.contains(sessionPack)');
   await phone.shot('phone-more');
@@ -69,7 +86,7 @@ try {
   assert.equal(await phone.run('state.current.id'),beforeResize);
   await phone.run('document.querySelector(".history-group").open=false');
   await phone.until('localStorage.getItem("sayMore:history")==="closed"');
-  console.log('Four phone sizes, bottom tab targets, sheets, shared card links and desktop restoration passed.');
+  console.log('Five phone sizes, portrait geometry, wordmark, pack views, shared card links and desktop restoration passed.');
   async function pick(p,selector,term,name){
     await p.run('document.querySelector('+JSON.stringify(selector)+').click()');
     assert.equal(await p.run('picker.open'),true);
@@ -79,6 +96,7 @@ try {
   }
   for(const p of [phone,desk]) {
     await p.open('/');
+    if(p===phone) assert.equal(await p.run('document.querySelector(".pack-views input:checked").value'),"tiles");
     assert.equal(await p.run('cards.length'),2000);
     await pick(p,'[data-picker]','compatibility','Potential Partners');
     assert.equal(await p.run('state.current.set'),'Potential Partners');
@@ -117,6 +135,7 @@ try {
   assert.equal(await phone.run('document.querySelector("input[value=sky]").checked'),true);
   await pick(phone,'#pack','time zones','Long-Distance Rituals');
   await phone.run('live.click()');await phone.until('location.hash.startsWith("#room=") && !hand.hidden');
+  await portrait(phone,'#face');
   const invite=await phone.run('location.href');await desk.open(invite);
   await desk.run('join.click()');await desk.until('!hand.hidden && !next.disabled');await phone.until('!next.disabled');
   assert.equal(await desk.run('code.textContent'),await phone.run('code.textContent'));

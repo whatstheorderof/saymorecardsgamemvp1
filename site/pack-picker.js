@@ -15,6 +15,28 @@
   document.body.append(dialog);
   const search = dialog.querySelector("input");
   const results = dialog.querySelector("#packResults");
+  const views = [["list","List","list"],["tiles","Tiles","layout-grid"],["az","A–Z","arrow-down-a-z"]];
+  let view = "list";
+  try { const saved = localStorage.getItem("sayMorePackView"); if (views.some(([id]) => id === saved)) view = saved; } catch {}
+  const switcher = document.createElement("div");
+  switcher.className = "pack-views";
+  switcher.setAttribute("role","radiogroup");
+  switcher.setAttribute("aria-label","Pack view");
+  for (const [id,title,icon] of views) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "radio"; input.name = "pack-view"; input.value = id; input.checked = id === view;
+    const img = document.createElement("img"); img.src = "assets/lucide/"+icon+".svg"; img.alt = "";
+    label.append(input,img,title); switcher.append(label);
+    input.onchange = () => {
+      view = id;
+      try { localStorage.setItem("sayMorePackView",id); } catch {}
+      render();
+    };
+  }
+  results.before(switcher);
+  const tones = [["#96523e","#fff1e9"],["#3e7365","#eff8f3"],["#47748a","#eef6fa"],["#795d88","#f7f0f7"],["#87723f","#faf5e5"]];
+  const groupsInOrder = [...new Set(entries.map(p => p.theme))];
   const key = "sayMoreRecentPacks";
   let recent = [];
   try { recent = JSON.parse(localStorage.getItem(key) || "[]").filter(name => counts[name]).slice(0,3); } catch {}
@@ -22,15 +44,18 @@
   const normalize = text => text.toLowerCase().replace(/[-&:]/g, " ");
   function render() {
     results.replaceChildren();
+    results.dataset.view = view;
     const words = normalize(search.value.trim()).split(/\s+/);
     const matches = entries.filter(p => words.every(w => normalize([p.theme,p.name,p.description].join(" ")).includes(w)));
     const groups = new Map();
-    if (!search.value.trim() && recent.length) groups.set("Recent packs",recent.map(name => entries.find(p => p.name === name)).filter(Boolean));
+    if (view !== "az" && !search.value.trim() && recent.length) groups.set("Recent packs",recent.map(name => entries.find(p => p.name === name)).filter(Boolean));
     if (config.defaultLabel && normalize(config.defaultLabel).includes(normalize(search.value.trim()))) groups.set("",[{name:"",description:config.defaultLabel}]);
+    if (view === "az") matches.sort((a,b) => a.name.localeCompare(b.name,"en"));
     for (const p of matches) {
-      if (!search.value.trim() && recent.includes(p.name)) continue;
-      if (!groups.has(p.theme)) groups.set(p.theme, []);
-      groups.get(p.theme).push(p);
+      if (view !== "az" && !search.value.trim() && recent.includes(p.name)) continue;
+      const group = view === "az" ? p.name[0].toUpperCase() : p.theme;
+      if (!groups.has(group)) groups.set(group, []);
+      groups.get(group).push(p);
     }
     for (const [title,packs] of groups) {
       const section = document.createElement("section");
@@ -41,7 +66,13 @@
         const selected = config.active === p.name;
         b.setAttribute("aria-pressed",String(selected));
         b.textContent = (p.name || p.description) + (selected ? " ✓" : "");
-        if (p.name) {const sub = document.createElement("small");sub.textContent = p.description + " · " + counts[p.name] + " cards";b.append(sub);}
+        if (p.name) {
+          const [accent,paper] = tones[groupsInOrder.indexOf(p.theme) % tones.length];
+          b.style.setProperty("--pack-accent",accent); b.style.setProperty("--pack-paper",paper);
+          const count = document.createElement("small"); count.className = "pack-count"; count.textContent = counts[p.name]+" cards";
+          const sub = document.createElement("small"); sub.className = "pack-description"; sub.textContent = p.description+" · "+count.textContent;
+          b.append(sub,count);
+        }
         section.append(b);
       }
       results.append(section);

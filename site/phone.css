@@ -28,8 +28,7 @@
 .phone-table .card-stage { flex:1 0 auto; padding:5px 0 14px; min-height:0; }
 .phone-table #cardFace {
   touch-action:pan-y pinch-zoom;
-  width:100%; max-width:382px; min-height:clamp(280px, calc(100svh - 340px), 500px);
-  aspect-ratio:auto; grid-template-rows:auto 28px minmax(min-content,1fr) auto;
+  grid-template-rows:auto 28px minmax(min-content,1fr) auto;
   gap:8px; padding:20px 18px 14px; border-width:6px; border-radius:20px;
   box-shadow:0 8px 24px rgba(44,41,37,.08);
 }
@@ -38,7 +37,6 @@
 .phone-table .card-meta,.phone-table .card-footer { letter-spacing:0; font-size:.68rem; }
 .phone-table .card-meta { color:#884b39; }
 .phone-table .card-footer { padding-top:8px; }
-.phone-table .card-logo { width:84px; height:36px; }
 .phone-table .table-actions {
   display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:10px;
   width:100%; max-width:382px; margin:0 auto;
@@ -88,8 +86,20 @@
   #packResults button { padding:10px 8px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
   .duet { padding-top:max(12px,env(safe-area-inset-top)); padding-bottom:max(24px,env(safe-area-inset-bottom)); }
   .duet header { margin-bottom:8px; }
+  .phone-table #cardFace,.duet #face {
+    width:min(100%,clamp(220px,calc(71svh - 185px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),365px)); max-width:none;
+    aspect-ratio:5/7; height:auto; min-height:min-content; align-self:center;
+  }
+  .card-footer .card-logo { width:44px; }
+  .card-meta > :last-child { white-space:nowrap; }
+  .duet #face { grid-template-rows:auto 24px minmax(min-content,1fr) auto; }
   .duet a { display:inline-flex; align-items:center; min-height:44px; }
   .duet #hand nav { grid-auto-columns:minmax(0,1fr); grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:720px) and (max-height:700px), (pointer:coarse) and (max-height:480px) and (max-width:960px) {
+  .phone-table #cardFace,.duet #face { padding:12px; gap:4px; grid-template-rows:auto 14px minmax(min-content,1fr) auto; }
+  .phone-table .prompt,.duet .prompt { font-size:1.3rem; line-height:1.18; padding:6px 0; }
+  .phone-table .thread-mark,.duet .thread-mark { height:14px; margin-top:2px; }
 }
 @media (prefers-reduced-motion:no-preference) and (max-width:720px) {
   #picker[open],#phoneSheet[open] { animation:phone-sheet-in .18s ease-out; }
