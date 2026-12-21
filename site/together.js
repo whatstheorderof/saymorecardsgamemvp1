@@ -61,7 +61,7 @@
     let available = false;
     try { available = location.protocol !== "file:" && (await (await fetch(api,{cache:"no-store",signal:AbortSignal.timeout(7000)})).json()).available; } catch {}
     $("live").disabled = !available;
-    $("availability").textContent = available ? "" : "Live rooms are unavailable here. You can still deal a hand by message.";
+    $("availability").textContent = available ? "" : "Live rooms are unavailable. Choose an untimed mode to deal by message, or refresh to try again.";
   }
   // A shared URL contains the invitation, never either player's private seat key.
   function player() {

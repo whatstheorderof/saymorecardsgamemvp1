@@ -64,3 +64,28 @@ test("All timed formats validate options and agree on Roulette order", async()=>
     await assert.rejects(create(options),{status:400});
   }
 });
+
+test("Production checks connectivity and keeps provider details private",async t=>{
+  const api=require("../api/rooms.js");
+  const env={...process.env};
+  const keys=["UPSTASH_REDIS_REST_URL","UPSTASH_REDIS_REST_TOKEN","KV_REST_API_URL","KV_REST_API_TOKEN"];
+  t.after(()=>{for (const key of keys) if(env[key]===undefined)delete process.env[key];else process.env[key]=env[key];});
+  for (const key of keys) delete process.env[key];
+  const get=()=>api({method:"GET"},{setHeader(){},status(){return this;},json:data=>data});
+  assert.deepEqual(await get(),{available:false,reason:"configuration"});
+  process.env.UPSTASH_REDIS_REST_URL="https://unused.example";
+  process.env.KV_REST_API_URL=' "https://storage.example" ';
+  process.env.KV_REST_API_TOKEN="Bearer test";
+  let status=200,body={result:null};
+  t.mock.method(globalThis,"fetch",async(url,init)=>{
+    assert.equal(url,"https://storage.example");
+    assert.equal(init.headers.Authorization,"Bearer test");
+    assert.deepEqual(JSON.parse(init.body),["GET","saymore:health"]);
+    return Response.json(body,{status});
+  });
+  assert.deepEqual(await get(),{available:true});
+  for (const [code,error,reason] of [[401,"private message","authentication"],[400,"Database archived","inactive"],[429,"private","limit"],[500,"private","unavailable"]]) {
+    status=code;body={error};
+    assert.deepEqual(await get(),{available:false,reason});
+  }
+});
