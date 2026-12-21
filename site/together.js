@@ -75,17 +75,30 @@
   async function request(action,extra={}) {
     let credential;
     try { credential = player(); } catch { throw Error("Allow local storage to keep your seat, or play by message."); }
-    let response;
-    const sent = performance.now();
-    try { response = await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",
-      body:JSON.stringify({action,player:credential,room,...extra}),signal:AbortSignal.timeout(8000)}); }
-    catch { throw Error("Connection interrupted. Check your connection."); }
-    const data = await response.json().catch(()=>({error:"Live rooms unavailable."}));
-    if (!response.ok) throw Object.assign(Error(data.error || "Room unavailable."),{status:response.status});
-    const arrived = performance.now();
-    data.anchor = arrived;
-    data.latency = Math.max(0,arrived-sent-(data.serverTime-data.received))/2;
-    return data;
+    const target=room;
+    const body=JSON.stringify({action,player:credential,room,...extra});
+    // Only retry a command with its original revision. Creating a new room
+    // twice would leave the first one orphaned.
+    const guarded=Number.isSafeInteger(extra.revision);
+    for (let attempt=0;;attempt++) {
+      const sent=performance.now();
+      try {
+        const response = await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},
+          cache:"no-store",body,signal:AbortSignal.timeout(8000)});
+        const data = await response.json().catch(()=>null);
+        if (!response.ok) throw Object.assign(Error(data?.error || "Room unavailable."),{status:response.status});
+        if (!data) throw Error("Incomplete room response");
+        data.anchor = performance.now();
+        data.latency = Math.max(0,data.anchor-sent-(data.serverTime-data.received))/2;
+        return data;
+      } catch (error) {
+        if (attempt || !guarded || (error.status && ![502,503,504].includes(error.status))) {
+          throw error.status ? error : Error("Connection interrupted. Check your connection.");
+        }
+        await new Promise(resolve=>setTimeout(resolve,250));
+        if (target!==room) throw error;
+      }
+    }
   }
   function show(section) {
     for (const id of ["setup","lobby","hand"]) $(id).hidden = id !== section;
@@ -97,13 +110,14 @@
     const label = left ? Math.floor(left/60)+":"+String(left%60).padStart(2,"0") : "Time’s up";
     if ($("remaining").textContent!==label) $("remaining").textContent=label;
     $("pause").disabled = !ready || changing || left===0;
-    $("pause").textContent = state.remainingMs!=null ? "Resume" : "Pause";
+    const action=state.remainingMs!=null ? "Resume" : "Pause";
+    if ($("pause").textContent!==action) $("pause").textContent=action;
     $("restart").disabled = !ready || changing;
   }
-  function accept(data) {
+  function accept(data, recalibrate=false) {
     if (data.room !== room || params().get("room") !== room || data.revision < state?.revision) return;
     // Anchor to the server's time sample, never the browser's wall clock.
-    if (state && state.revision===data.revision && data.latency>=state.latency) return;
+    if (!recalibrate && state && state.revision===data.revision && data.latency>=state.latency) return;
     const changed = !state || data.revision!==state.revision;
     state = data;
     if (!changed) {tick();return;}
@@ -111,23 +125,30 @@
     hand = data.cards; index = data.index; seat = data.role; ready = data.ready;
     show("hand"); paint();
     clearInterval(clock);
-    if (state.seconds) clock=setInterval(tick,125);
+    if (state.seconds && ready && state.remainingMs==null) clock=setInterval(tick,125);
   }
   function schedule() {
     clearTimeout(timer);
     if (room && !document.hidden && (index<size-1 || state?.seconds)) timer=setTimeout(refresh,state?.seconds ? 750 : 2500);
   }
-  async function refresh() {
+  function unavailable(id, error) {
+    $("notice").textContent = error.message;
+    if (![403,404].includes(error.status)) return false;
+    clearInterval(clock);clearTimeout(timer);
+    try { localStorage.removeItem("sayMoreRoom:"+id); } catch {}
+    state=null;seat="";ready=false;
+    show("lobby"); $("join").disabled = error.status === 404;
+    return true;
+  }
+  async function refresh(recalibrate=false) {
     const id = room;
     if (!id || document.hidden) return;
     try {
       const data = await request("read");
-      if (room !== id) return;
-      accept(data); $("notice").textContent = "";
+      if (room !== id || changing) return;
+      accept(data,recalibrate); $("notice").textContent = "";
     } catch (error) {
-      if (room !== id) return;
-      $("notice").textContent = error.message;
-      if ([403,404].includes(error.status)) { show("lobby"); $("join").disabled = error.status === 404; return; }
+      if (room !== id || changing || unavailable(id,error)) return;
     }
     if (id===room) schedule();
   }
@@ -147,7 +168,9 @@
   $("join").onclick = () => enter("join");
   document.addEventListener("visibilitychange",()=>{
     if (room && !document.hidden) {
-      try { if (seat || localStorage.getItem("sayMoreRoom:" + room)) {clearTimeout(timer);refresh();} } catch {}
+      // Some devices suspend performance.now() during sleep. Always replace
+      // the old clock sample on return, even when the turn hasn't changed.
+      try { if (seat || localStorage.getItem("sayMoreRoom:" + room)) {clearTimeout(timer);refresh(true);} } catch {}
     }
   });
   async function change(action) {
@@ -155,8 +178,11 @@
     if (changing || !ready || (action==="advance" && index>=size-1)) return;
     const id=room;
     changing = true; paint();
-    try { accept(await request(action,{index,revision:state.revision})); }
-    catch (error) { if (room===id) $("notice").textContent = error.message; }
+    try {
+      const data=await request(action,{index,revision:state.revision});
+      if (room===id) { accept(data); $("notice").textContent=""; }
+    }
+    catch (error) { if (room===id) unavailable(id,error); }
     finally { changing = false; if (room===id && seat) { paint();schedule(); } }
   }
   $("pause").onclick = ()=>change(state?.remainingMs!=null ? "resume" : "pause");
