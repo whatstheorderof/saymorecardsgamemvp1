@@ -15,7 +15,19 @@
   <script src="appearance.js"></script>
   <script defer src="cards.js"></script>
   <script defer src="pack-picker.js"></script>
+  <script defer src="together-modes.js"></script>
   <script defer src="together.js"></script>
+  <style>
+    .duet #clock {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+    #clock output {font:700 1.08rem system-ui;font-variant-numeric:tabular-nums;color:var(--teal)}
+    #clock button {min-height:44px;width:auto;padding:8px 12px}
+    .duet #turn {text-align:center;margin:10px 0}
+    .duet select {border:1px solid var(--line);border-radius:14px;background:#fffbf3;color:#195c54}
+    .duet #hand.timed #face {min-height:clamp(310px,46svh,480px);height:auto;aspect-ratio:auto;grid-template-rows:auto minmax(150px,1fr) auto}
+    .duet #hand.timed .thread-mark {display:none}
+    .duet #hand.timed .duet-line h1 {font-size:1.5rem}
+    .duet #hand.timed #instructions {font-size:.9rem}
+  </style>
 </head>
 <body>
   <main class="duet">
@@ -24,8 +36,15 @@
     <section id="setup">
       <h1>Play together</h1>
       <p>Deal six cards for two. Meet in a live room, or trade turns in your messages.</p>
-      <form id="deal"><label for="pack">Conversation pack</label><button id="pack" type="button" class="secondary-button" aria-haspopup="dialog">Mixed packs</button>
+      <form id="deal">
+        <label>Game mode<select id="mode">
+          <option value="full">Classic</option><option value="roulette">Roulette</option>
+          <option value="quickfire">Quickfire</option><option value="long-answer">Long Answer</option>
+        </select></label>
+        <label id="duration" hidden>Time per turn<select id="seconds"></select></label>
+        <label for="pack">Conversation pack</label><button id="pack" type="button" class="secondary-button" aria-haspopup="dialog">Mixed packs</button>
         <button type="button" id="live" class="primary-button" disabled>Create live room</button>
+        <small id="syncInfo" hidden>The timer starts when both players join. Share the room link by message.</small>
         <button id="async" class="secondary-button">Deal by message</button>
       </form>
       <p id="availability" role="status"></p>
@@ -37,8 +56,13 @@
     </section>
     <section id="hand" hidden aria-label="Shared hand">
       <div class="duet-line"><h1>Play together</h1><a href="together.html">New hand</a></div>
+      <p id="turn" aria-live="polite"></p>
+      <div id="clock" hidden>
+        <output id="remaining" aria-live="off"></output>
+        <button class="secondary-button" id="pause">Pause</button>
+        <button class="secondary-button" id="restart">Restart</button>
+      </div>
       <div aria-live="polite" aria-atomic="true">
-        <p id="turn"></p>
         <article class="card-face" id="face">
           <div class="card-meta"><span id="set"></span><span id="code"></span></div>
           <div class="thread-mark" aria-hidden="true"></div><p class="prompt" id="prompt"></p>

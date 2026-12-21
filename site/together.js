@@ -5,6 +5,52 @@
   const size = 6;
   let pack = "", hand = [], index = 0;
   let room = "", seat = "", ready = false, changing = false, timer;
+  let state = null, mode = "full", clock;
+  const durations = {
+    quickfire:[5,10,15,20,30,45,60], "long-answer":[60,90,120,180,240,300],
+    roulette:[0,10,15,30,60,90,120,180,300]
+  };
+  const presets = window.SAY_MORE_GUIDED;
+  for (const preset of presets) $("mode").add(new Option(preset.name,preset.id));
+  const names = new Map([...$("mode").options].map(o=>[o.value,o.text]));
+  function options() {
+    const id = $("mode").value;
+    const items = durations[id] || [];
+    $("duration").hidden = !items.length;
+    $("seconds").replaceChildren(...items.map(n=>new Option(n ? (n%60 ? n+" sec" : n/60+" min") : "Off", n)));
+    $("seconds").value = String(id==="quickfire" ? 15 : id==="long-answer" ? 120 : 0);
+    if (presets.some(p=>p.id===id)) {
+      pack = ""; $("pack").textContent = "Mode default";
+    } else if (!pack) $("pack").textContent = "Mixed packs";
+    availability();
+  }
+  function availability() {
+    const timed = Number($("seconds").value)>0;
+    $("async").hidden = timed;
+    $("syncInfo").hidden = !timed;
+  }
+  $("mode").onchange=options;
+  $("seconds").onchange=availability;
+  options();
+
+  function deal(id) {
+    const preset = !pack && presets.find(p=>p.id===id);
+    const pool = questions.filter(c=>pack ? c.set===pack : !preset ||
+      (preset.sets.includes(c.set) && preset.depths.includes(c.depth) && preset.categories.includes(c.category)));
+    const sequence = preset?.sequence || [];
+    let cursor = 0;
+    if (pool.length<size) throw Error("Choose a mode with at least six cards.");
+    return Array.from({length:size},()=>{
+      let matches = [];
+      for (let i=0;i<sequence.length && !matches.length;i++) {
+        const category = sequence[cursor++ % sequence.length];
+        matches = pool.filter(c=>c.category===category);
+      }
+      const candidates=matches.length ? matches : pool;
+      const chosen=candidates[Math.floor(Math.random()*candidates.length)];
+      return pool.splice(pool.indexOf(chosen),1)[0].id;
+    });
+  }
   const params = () => new URLSearchParams(location.hash.slice(1));
   const validRoom = id => /^[a-f0-9]{32}$/.test(id || "");
   const api = "/api/rooms";
@@ -30,20 +76,46 @@
     let credential;
     try { credential = player(); } catch { throw Error("Allow local storage to keep your seat, or play by message."); }
     let response;
+    const sent = performance.now();
     try { response = await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",
       body:JSON.stringify({action,player:credential,room,...extra}),signal:AbortSignal.timeout(8000)}); }
     catch { throw Error("Connection interrupted. Check your connection."); }
     const data = await response.json().catch(()=>({error:"Live rooms unavailable."}));
     if (!response.ok) throw Object.assign(Error(data.error || "Room unavailable."),{status:response.status});
+    const arrived = performance.now();
+    data.anchor = arrived;
+    data.latency = Math.max(0,arrived-sent-(data.serverTime-data.received))/2;
     return data;
   }
   function show(section) {
     for (const id of ["setup","lobby","hand"]) $(id).hidden = id !== section;
   }
+  function tick() {
+    if (!state?.seconds) return;
+    const ms = state.remainingMs ?? (state.deadline-state.serverTime-state.latency-(performance.now()-state.anchor));
+    const left = state.ready ? Math.max(0,Math.min(state.seconds,Math.ceil(ms/1000))) : state.seconds;
+    const label = left ? Math.floor(left/60)+":"+String(left%60).padStart(2,"0") : "Time’s up";
+    if ($("remaining").textContent!==label) $("remaining").textContent=label;
+    $("pause").disabled = !ready || changing || left===0;
+    $("pause").textContent = state.remainingMs!=null ? "Resume" : "Pause";
+    $("restart").disabled = !ready || changing;
+  }
   function accept(data) {
-    if (data.room !== room || params().get("room") !== room) return;
-    hand = data.cards; index = Math.max(index,data.index); seat = data.role; ready = ready || data.ready;
+    if (data.room !== room || params().get("room") !== room || data.revision < state?.revision) return;
+    // Anchor to the server's time sample, never the browser's wall clock.
+    if (state && state.revision===data.revision && data.latency>=state.latency) return;
+    const changed = !state || data.revision!==state.revision;
+    state = data;
+    if (!changed) {tick();return;}
+    mode = data.mode || "full";
+    hand = data.cards; index = data.index; seat = data.role; ready = data.ready;
     show("hand"); paint();
+    clearInterval(clock);
+    if (state.seconds) clock=setInterval(tick,125);
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (room && !document.hidden && (index<size-1 || state?.seconds)) timer=setTimeout(refresh,state?.seconds ? 750 : 2500);
   }
   async function refresh() {
     const id = room;
@@ -57,16 +129,17 @@
       $("notice").textContent = error.message;
       if ([403,404].includes(error.status)) { show("lobby"); $("join").disabled = error.status === 404; return; }
     }
-    if (id === room && index < size-1) { clearTimeout(timer); timer = setTimeout(refresh,2500); }
+    if (id===room) schedule();
   }
   async function enter(action) {
     const button = $(action === "create" ? "live" : "join"); button.disabled = true;
     try {
-      const data = await request(action,{pack});
+      const config = action==="create" ? {pack, mode:$("mode").value, seconds:Number($("seconds").value), hand:deal($("mode").value)} : {};
+      const data = await request(action,config);
       localStorage.setItem("sayMoreRoom:" + data.room,"seated");
       if (action === "create") history.pushState(null,"","#room="+data.room);
-      room = data.room; index = 0; ready = false;
-      accept(data); $("notice").textContent = ""; clearTimeout(timer); timer = setTimeout(refresh,2000);
+      room = data.room; index = 0; ready = false; state=null;
+      accept(data); $("notice").textContent = ""; schedule();
     } catch(error) { $("notice").textContent = error.message; }
     finally { button.disabled = false; }
   }
@@ -77,20 +150,24 @@
       try { if (seat || localStorage.getItem("sayMoreRoom:" + room)) {clearTimeout(timer);refresh();} } catch {}
     }
   });
-  async function advance() {
+  async function change(action) {
     if (!room) { if (index < size-1) go(hand,index+1); return; }
-    if (changing || !ready || index >= size-1) return;
+    if (changing || !ready || (action==="advance" && index>=size-1)) return;
+    const id=room;
     changing = true; paint();
-    try { accept(await request("advance",{index})); }
-    catch (error) { $("notice").textContent = error.message; }
-    finally { changing = false; if (room && seat) paint(); }
+    try { accept(await request(action,{index,revision:state.revision})); }
+    catch (error) { if (room===id) $("notice").textContent = error.message; }
+    finally { changing = false; if (room===id && seat) { paint();schedule(); } }
   }
-
+  $("pause").onclick = ()=>change(state?.remainingMs!=null ? "resume" : "pause");
+  $("restart").onclick = ()=>change("restart");
   function go(cards, turn) {
-    location.hash = new URLSearchParams({hand: cards.join(","), turn: String(turn + 1)}).toString();
+    const hash=new URLSearchParams({hand:cards.join(","),turn:String(turn+1)});
+    if (mode!=="full") hash.set("mode",mode);
+    location.hash=hash.toString();
   }
-
   function render() {
+    clearInterval(clock); state=null; mode="full";
     clearTimeout(timer); seat = ""; room = ""; ready = false; index = 0;
     $("notice").textContent = ""; $("manual").hidden = true;
     const query = params();
@@ -99,6 +176,7 @@
       try { if (localStorage.getItem("sayMoreRoom:" + room)) refresh(); } catch {}
       return;
     }
+    mode=names.has(query.get("mode")) ? query.get("mode") : "full";
     hand = (query.get("hand") || "").split(",");
     index = Number(query.get("turn")) - 1;
     const valid = hand.length === size && new Set(hand).size === size && hand.every(id => library.has(id))
@@ -115,24 +193,30 @@
     $("set").textContent = card.set;
     $("code").textContent = card.id;
     $("prompt").textContent = card.prompt;
-    $("turn").textContent = `Card ${index + 1} of ${size} · ${index % 2 ? "Guest" : "Host"} answers first`;
+    const guest = mode==="roulette" ? [...card.id].reduce((n,c)=>n+c.charCodeAt(0),0)%2 : index%2;
+    const first = state?.first || (guest ? "Guest":"Host");
+    const title = mode!=="full" ? names.get(mode)+" · " : "";
+    const turn = title+"Card "+(index+1)+" of "+size+" · "+first+" answers first";
+    if ($("turn").textContent!==turn) $("turn").textContent=turn;
+    $("clock").hidden = !state?.seconds;
+    $("hand").classList.toggle("timed",Boolean(state?.seconds));
+    tick();
     $("back").hidden = Boolean(room); $("pass").hidden = !room;
     $("back").disabled = index === 0;
     $("pass").disabled = $("next").disabled = index === size-1 || Boolean(room && (!ready || changing));
-    $("next").textContent = index === size-1 ? "Last card" : "Next card";
+    $("next").textContent = index === size-1 ? "Last card" : mode==="roulette" ? "Spin" : "Next card";
     $("invite").textContent = room ? "Share room invite" : "Share this turn";
     $("instructions").textContent = room ? (ready ? "Both seats joined. You are the " + seat.toLowerCase() + ". Next and Pass change both screens." : "Waiting for your friend. Send the room invite to open the second seat.") : "Each person taps Next card on their own screen.";
   }
 
   $("deal").onsubmit = e => {
     e.preventDefault();
-    const pool = questions.filter(c => !pack || c.set === pack);
-    const draw = Array.from({length: size}, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
-    go(draw, 0);
+    if (Number($("seconds").value)) return;
+    mode=$("mode").value;
+    try { go(deal(mode),0); } catch (error) { $("notice").textContent=error.message; }
   };
   $("back").onclick = () => { if (index > 0) go(hand, index - 1); };
-  $("next").onclick = advance;
-  $("pass").onclick = advance;
+  $("next").onclick = $("pass").onclick = () => change("advance");
   $("invite").onclick = async () => {
     if (!["http:", "https:"].includes(location.protocol) || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
       $("notice").textContent = "Open the hosted game to send a link your friend can use.";
